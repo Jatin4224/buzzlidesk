@@ -1,0 +1,108 @@
+// use prisma-8
+
+// Data model: docs/PRD.md section 8. Every workspace-owned table carries
+// workspaceId, and every query filters on it (AGENTS.md, "Tenant isolation").
+// Later milestones add sources, chunks (pgvector) and agent_turns.
+
+model Workspace {
+  id            String             @id @onCreate(uuid())
+  name          String
+  members       Member[]
+  visitors      Visitor[]
+  conversations Conversation[]
+  messages      Message[]
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+}
+
+// The workspace <-> member link stays separate so v2 can add teams (PRD A-3).
+model Member {
+  id          String             @id @onCreate(uuid())
+  workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId String
+  // The Neon Auth user id.
+  userId      String             @unique
+  role        String             @default("owner")
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+// Flow C (PRD section 5): ai -> waiting -> human -> closed.
+enum ConversationState {
+  @@type("pg/text@1")
+  ai      = "ai"
+  waiting = "waiting"
+  human   = "human"
+  closed  = "closed"
+}
+
+enum HandoffReason {
+  @@type("pg/text@1")
+  low_confidence        = "low_confidence"
+  no_relevant_knowledge = "no_relevant_knowledge"
+  visitor_requested     = "visitor_requested"
+  agent_off             = "agent_off"
+}
+
+enum MessageAuthor {
+  @@type("pg/text@1")
+  visitor = "visitor"
+  agent   = "agent"
+  member  = "member"
+  system  = "system"
+}
+
+model Visitor {
+  id            String             @id @onCreate(uuid())
+  workspace     Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId   String
+  // SHA-256 of the visitor token; the raw token is never stored.
+  tokenHash     String             @unique
+  // country, city, timezone, language, device, browser, os, page, referrer, visit_count
+  details       Json?
+  conversations Conversation[]
+  firstSeenAt   DateTime           @default(now()) @onCreate(now())
+  lastSeenAt    DateTime           @default(now()) @onCreate(now())
+
+  @@index([workspaceId])
+}
+
+model Conversation {
+  id            String             @id @onCreate(uuid())
+  workspace     Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId   String
+  visitor       Visitor            @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  visitorId     String
+  state         ConversationState
+  handoffReason HandoffReason?
+  messages      Message[]
+  lastMessageAt DateTime           @default(now()) @onCreate(now())
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+  closedAt      DateTime?
+
+  @@index([workspaceId, state, lastMessageAt])
+  // The auto-close sweep: open conversations ordered by idleness.
+  @@index([lastMessageAt], where: sql`(state <> 'closed')`, name: "conversation_open_idle")
+  // A visitor has at most one open conversation (PRD Flow C).
+  @@index([visitorId], unique: true, where: sql`(state <> 'closed')`, name: "conversation_one_open_per_visitor")
+}
+
+model Message {
+  id             String        @id @onCreate(uuid())
+  conversation   Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  workspace      Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId    String
+  // 1, 2, 3... per conversation, assigned while the conversation row is locked.
+  seq            Int
+  author         MessageAuthor
+  memberId       String?
+  body           String
+  classification String?
+  declined       Boolean       @default(false)
+  createdAt      DateTime      @default(now()) @onCreate(now())
+
+  @@unique([conversationId, seq])
+  @@index([workspaceId])
+}
