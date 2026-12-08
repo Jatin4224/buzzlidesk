@@ -6,6 +6,7 @@ An Intercom-style support app. A business pastes one `<script>` snippet into its
 
 - [`docs/PRD.md`](docs/PRD.md): **what** to build. Requirement IDs (`A-1`, `W-4`, `AI-5`…), flows A/B/C, the handoff state machine (`ai → waiting → human → closed`), milestones (§11), and the manual checklist (§9) that serves as the acceptance test.
 - [`docs/TECH-STACK.md`](docs/TECH-STACK.md): **how** to build it. Where the two documents disagree on implementation detail, TECH-STACK wins.
+- [`docs/DESIGN.md`](docs/DESIGN.md): read before any UI work. Tokens, type, motion, and the shadcn variants to build with. Every button is the shadcn `Button` with a variant: extend a component's variants instead of hand-styling elements.
 - `CONTEXT.md` (glossary): not written yet. Until it exists, use the PRD's terms exactly: _workspace, owner, visitor, visitor token, source, chunk, conversation, handoff, handoff reason_.
 
 **Naming:** the product is **BuzzliDesk** (`APP_NAME` in `packages/shared`), and packages use the `@buzzlidesk/*` scope. The docs still say "genz Desk" and "MarshalDesk". Read both as BuzzliDesk, and write identifiers with `buzzlidesk` (for example `x-buzzlidesk-*` headers and `buzzlidesk-realtime-dev`).
