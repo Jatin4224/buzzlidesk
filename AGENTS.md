@@ -36,9 +36,9 @@ These hold in every change:
 The layout follows TECH-STACK §2, and every app and package exists as a scaffold. Workspace packages export TypeScript source, and `apps/web` compiles them through `transpilePackages`.
 
 - `apps/web`: Next.js 16, Tailwind 4, shadcn/ui (`base-nova` style on Base UI, so use `render`, not `asChild`). Run `npx shadcn@latest add <component>` from `apps/web`.
-- `packages/db`: Prisma 8. Its API differs from Prisma 7: queries are `db.orm.public.<Model>`, client-side ids use `@onCreate(uuid())`, and `packages/db/prisma-8.md` is the quick reference. After editing `prisma/contract.prisma`, run `pnpm db:emit` and commit the regenerated contract files.
+- `packages/db`: Prisma 8. Its API differs from Prisma 7: queries are `db.orm.public.<Model>`, client-side ids use `@onCreate(uuid())`, and `packages/db/prisma-8.md` is the quick reference. After editing `prisma/contract.prisma`, run `pnpm db:emit`, then `npx prisma migration plan --name <slug>` and `npx prisma db migrate` from `packages/db` (with the root `.env.local` loaded), and commit the regenerated contract files and `migrations/`.
 - `apps/realtime`: a PartyServer Worker that refuses every connection until realtime tokens land in milestone 1. Run `pnpm --filter @buzzlidesk/realtime types` after editing `wrangler.jsonc`.
-- `apps/functions` plus the root `neon.ts`: the `jobs` function, its routes stubbed with 501 until milestones 2 and 4.
+- `apps/functions` plus the root `neon.ts`: the `jobs` function, deployed to the `development` branch with `pnpm functions:deploy:dev`. `/triggers/auto-close` is live; the ingest and suggested-question routes return 501 until milestone 2.
 
 Local machine: Windows, Node 22.18, pnpm 10.
 

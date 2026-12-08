@@ -25,6 +25,6 @@
     "lint": "tsc --noEmit"
   },
   "exports": {
-    ".": "./prisma/db.ts"
+    ".": "./prisma/index.ts"
   }
 }

@@ -378,7 +378,7 @@ These cases **are** the spec. Run each one by hand in the widget on the demo sit
 | 1   | Auth (all three methods), first-run step, workspace, and the live chat loop (widget ↔ dashboard over PartyKit), with no AI            | The real-time core works and persists correctly |
 | 2   | Knowledge ingestion (Flow A) with status and chunk preview                                                                            | Sources become searchable chunks                |
 | 3   | The agent (Flow B): classify, retrieve, stream the answer, language                                                                   | Grounded answers and off-topic refusals         |
-| 4   | Handoff state machine (Flow C), agent off, notifications, auto-close                                                                  | Clean handoffs in both directions               |
+| 4   | Handoff state machine (Flow C), agent off, notifications, ~~auto-close~~ (built early, Dec 8, 2026)                                   | Clean handoffs in both directions               |
 | 5   | Widget settings with live preview, suggested questions, typing indicators, mobile polish, install on the demo site, run the checklist | Launch criteria met                             |
 
 ---
