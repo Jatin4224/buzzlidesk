@@ -143,7 +143,7 @@ Errors are typed with the contract's `errors` definitions and thrown as `ORPCErr
 
 ## 8. AI
 
-- **Vercel AI SDK 7** (`ai@7`) for every model call: classification (structured output), answers (streaming, image input), and suggested-question generation.
+- **Vercel AI SDK 7** (`ai@7`) for every model call: classification (structured output), answers (streaming), and suggested-question generation.
 - **Neon AI Gateway** for every model call. Needs a Launch or Scale plan. Chat models go through `@neon/ai-sdk-provider` (`createNeon({ baseURL, apiKey })`; OpenAI models use the Responses API). Embeddings go through the gateway's OpenAI-compatible `/v1/embeddings` with `@ai-sdk/openai` 3.x (`createOpenAI({ baseURL: "<gateway>/v1" })`), because the Neon provider has no embedding models. One account limit of 200k tokens per minute covers both.
 - **Models** (`packages/shared/src/agent.ts`). Every call pins its reasoning effort with `providerOptions.openai.reasoningEffort`, because the default is slow:
 
@@ -152,15 +152,15 @@ Errors are typed with the contract's `errors` definitions and thrown as `ORPCErr
   | Classifier (`Output.object` with the four labels) | `gpt-5-4-nano`                                               | `none`   |
   | Off-topic refusals and small talk                 | `gpt-5-4-nano`                                               | `none`   |
   | Answers (streamed, with a `cannot_answer` tool)   | `gpt-5-6-terra`                                              | `none`   |
-  | Image-only messages → text question               | `gpt-5-6-terra`                                              | `none`   |
+  | Image-only messages → text question (postponed)   | `gpt-5-6-terra`                                              | `none`   |
   | Suggested questions                               | `gpt-5-6-terra`                                              | `medium` |
   | Embeddings (chunks and queries)                   | `qwen3-embedding-0-6b`, 1024 dimensions, unit length, cosine | n/a      |
 
-  Queries get Qwen's instruction prefix; chunks don't. No Gemini: through the Neon provider it goes via Chat Completions without structured output. Image input (AI-6) is deferred with attachments.
+  Queries get Qwen's instruction prefix; chunks don't. No Gemini: through the Neon provider it goes via Chat Completions without structured output. Image input (PRD W-9, AI-6) is postponed until after v1. The image-only design below stays for when it ships.
 
 - **Retrieval tuning:** top 5 chunks; the best must reach cosine similarity 0.5 or the question hands off with `no_relevant_knowledge`; once it does, the others at 0.4 or more join it as context. The last 10 visitor, agent and member messages go along as history, and follow-ups of six words or fewer are embedded both alone and together with the previous visitor question, keeping whichever retrieves the better match. Search selects the workspace's chunks first (a materialized CTE), then ranks them.
 - **"Can't answer":** the answer model calls the `cannot_answer` tool instead of writing text, which hands off with `low_confidence`. Nothing is published until 40 characters have arrived, so a tool call after a short lead-in is never seen; anything streamed before a later tool call is dropped (`agent.done`) and never saved.
-- **Image-only messages** (PRD AI-6): before retrieval, the answer model receives the image and returns `Output.object({ question: string | null })`, the support question the image shows, written in the visitor's language. `null` hands off with `low_confidence`. Otherwise the question is embedded and retrieved exactly like typed text, and the answer call gets the retrieved chunks, the question and the image. The prompt tells the model to take facts only from the chunks and to use the image only to understand what's being asked. The question read from the image is logged in that turn's `agent_turns` row.
+- **Image-only messages** (PRD AI-6, postponed with W-9): before retrieval, the answer model receives the image and returns `Output.object({ question: string | null })`, the support question the image shows, written in the visitor's language. `null` hands off with `low_confidence`. Otherwise the question is embedded and retrieved exactly like typed text, and the answer call gets the retrieved chunks, the question and the image. The prompt tells the model to take facts only from the chunks and to use the image only to understand what's being asked. The question read from the image is logged in that turn's `agent_turns` row.
 - **Untrusted data:** each history message is its own `<message from="visitor|agent|team_member">` block with the author outside the body, and data can't open or close a block, so a visitor can't forge team member lines.
 - **Streaming:** each `agent.chunk` carries the whole reply so far, batched (one publish in flight, at least 60 ms apart), so a client that joins mid-stream catches up. On success the reply is saved first and published as `message.created` with the streamed id, then `agent.done`; a discarded turn only publishes `agent.done`. The agent writes only while the conversation is `ai` and the visitor message it answers is still the conversation's newest message (`last_message_at`; checked before and every 300 ms during streaming, and again in the guarded save), so a take-over, hand-back or newer visitor message wins.
 - **Execution:** the widget's `sendMessage` procedure saves the message and returns right away. The agent pipeline (classify, embed, retrieve, answer) starts as soon as the message is saved and is handed to Next.js's `after()`, within the 300-second `maxDuration` of the oRPC routes, and streams text chunks to the conversation's PartyKit room. The final message is saved to Postgres when streaming finishes. Every turn writes one `agent_turns` row (AI-11).
@@ -195,7 +195,7 @@ Routes answer `202` and work in `waitUntil`. Triggers are at-least-once, so inge
 
 ## 10. Storage and uploads
 
-- **Neon Object Storage** (S3-compatible) holds knowledge files, image attachments, and uploaded avatars.
+- **Neon Object Storage** (S3-compatible) holds knowledge files and uploaded avatars, and later image attachments (PRD W-9, postponed).
 - Uploads go **directly from the browser** using short-lived presigned URLs issued by an oRPC procedure, which enforces type and size first (10 MB).
 - **Buckets:**
   - `profile-images` is **public-read**. It holds agent avatars (and later member photos), which the dashboard and widget load straight from the object's public URL: `${STORAGE_PUBLIC_BASE_URL}/profile-images/<key>`.
