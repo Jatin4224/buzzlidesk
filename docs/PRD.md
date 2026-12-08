@@ -177,16 +177,16 @@ Priority: **P0** = required for v1. **P2** = later.
 
 ### 7.1 Accounts and workspaces
 
-| ID   | Requirement                                                                                                                                                                                                                       | Priority |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| A-1  | Owners sign up and log in with Neon Auth using email and password, a magic link, or Sign in with Google. Email verification is required before the dashboard is usable. Password reset is included                                | P0       |
-| A-1a | Auth emails use Neon's shared sender, and verification uses a 6-digit code. If magic links don't work with the shared sender, use an emailed 6-digit sign-in code instead. If that doesn't work either, drop passwordless sign-in | P0       |
-| A-1b | Sign-up asks for name, email, and password. After verification, a single first-run step asks "What's your business called?" The answer becomes the workspace name, which can be edited later in settings                          | P0       |
-| A-2  | Sign-up creates exactly one workspace, with the owner as its only member. An owner can't create a second workspace                                                                                                                | P0       |
-| A-3  | Membership is stored separately from the workspace (workspace ↔ member link), so v2 can add teams without reshaping data                                                                                                          | P0       |
-| A-4  | Every database read and write is scoped to the caller's workspace                                                                                                                                                                 | P0       |
-| A-5  | The owner can change their name and upload a profile photo in account settings. Without a photo, a [DiceBear](https://www.dicebear.com) avatar generated from their name is used                                                  | P0       |
-| A-6  | Invite members, roles and permissions, remove members                                                                                                                                                                             | P2 (v2)  |
+| ID   | Requirement                                                                                                                                                                                                                  | Priority |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| A-1  | Owners sign up and log in with Neon Auth using email and password, a magic link, or Sign in with Google. Email verification is required before the dashboard is usable. Password reset is included                           | P0       |
+| A-1a | Auth emails use Neon's shared sender. Verification and password reset use a 6-digit code. Passwordless sign-in is a magic link, which works on the shared sender (verified Dec 8, 2026), so there is no emailed sign-in code | P0       |
+| A-1b | Sign-up asks for name, email, and password. After verification, a single first-run step asks "What's your business called?" The answer becomes the workspace name, which can be edited later in settings                     | P0       |
+| A-2  | Sign-up creates exactly one workspace, with the owner as its only member. An owner can't create a second workspace                                                                                                           | P0       |
+| A-3  | Membership is stored separately from the workspace (workspace ↔ member link), so v2 can add teams without reshaping data                                                                                                     | P0       |
+| A-4  | Every database read and write is scoped to the caller's workspace                                                                                                                                                            | P0       |
+| A-5  | The owner can change their name and upload a profile photo in account settings. Without a photo, a [DiceBear](https://www.dicebear.com) avatar generated from their name is used                                             | P0       |
+| A-6  | Invite members, roles and permissions, remove members                                                                                                                                                                        | P2 (v2)  |
 
 ### 7.2 Knowledge base
 
@@ -389,5 +389,5 @@ These are open on purpose, not forgotten:
 
 1. ~~**Models.**~~ Resolved: classifier and short replies `gpt-5-4-nano`, answers and suggested questions `gpt-5-6-terra`, embeddings `qwen3-embedding-0-6b`, all through the Neon AI Gateway (TECH-STACK section 8). Image input is postponed with image attachments (W-9 and AI-6 are P2).
 2. ~~**DOCX.**~~ Resolved: deferred.
-3. **Passwordless sign-in.** Check whether magic links work with Neon's shared sender, falling back to an emailed sign-in code or dropping it (see A-1a).
+3. ~~**Passwordless sign-in.**~~ Resolved: magic links work on Neon's shared sender; verified Dec 8, 2026 (see A-1a).
 4. **DiceBear style.** Which avatar style to use.

@@ -16,7 +16,7 @@
 | App framework (frontend + backend) | Next.js 16, App Router, no `src/` directory                                                     |
 | Language                           | TypeScript, strict mode                                                                         |
 | UI                                 | Tailwind CSS + shadcn/ui                                                                        |
-| Forms and validation               | React Hook Form + Zod                                                                           |
+| Forms and validation               | React Hook Form + Zod; `input-otp` (through shadcn `input-otp`) for 6-digit code entry          |
 | API                                | oRPC v2 (beta), contract-first, served as both RPC and OpenAPI                                  |
 | Data fetching and mutations        | TanStack Query (via `@orpc/tanstack-query`), prefetched in server components                    |
 | Database access                    | Prisma 8 (release candidate), server-side only                                                  |
@@ -33,6 +33,8 @@
 | Linting and formatting             | ESLint (flat config) + Prettier                                                                 |
 
 **Explicitly not used:** Neon Data API, row-level security, server actions, Drizzle, Biome, Turborepo, LangChain, Vercel or Neon WebSockets, client-side database access.
+
+**From the shadcn blocks** (`login-02`, `signup-02`, `dashboard-01`, Dec 8, 2026): only the primitives the shell uses were kept, with no new runtime libraries beyond `input-otp`. The blocks' demo dependencies are deliberately not used: `recharts`, `vaul`, `@dnd-kit/*`, `@tanstack/react-table`, `sonner` and `next-themes` (form errors are shown inline, and the theme follows `prefers-color-scheme`). Supporting packages: `server-only` guards server modules in `apps/web`, and `packages/shared` depends on `@orpc/openapi` for `.route()` metadata on the contract.
 
 ---
 
@@ -52,6 +54,31 @@ A pnpm workspace with three deployable apps and shared packages:
 ├── docs/             # PRD.md, TECH-STACK.md
 └── CONTEXT.md
 ```
+
+**`apps/web` route tree** (owner auth and dashboard shell, Dec 8, 2026):
+
+```
+apps/web/
+├── proxy.ts                    # /widget/* skips auth (frame-ancestors CSP lives here); everything else → auth.middleware
+└── app/
+    ├── page.tsx                # landing
+    ├── (auth-shell)/           # route group: one static two-column layout (logo + landing video panel)
+    │   ├── layout.tsx          # reads no cookies, so it prerenders; persists across auth navigation
+    │   ├── auth/{sign-in,sign-up,verify,forgot-password,reset-password}/page.tsx   # public; each renders only its form
+    │   └── onboarding/page.tsx # protected first-run step, same shell
+    ├── dashboard/              # no route group: every dashboard URL nests under /dashboard
+    │   ├── layout.tsx          # SidebarProvider + AppSidebar + SidebarInset + SiteHeader (persists)
+    │   ├── loading.tsx         # skeleton inside the inset only
+    │   └── page.tsx, inbox/page.tsx, settings/page.tsx
+    ├── api/auth/[...path]/route.ts   # Neon Auth proxy (auth.handler())
+    ├── api/[[...rest]]/route.ts      # oRPC OpenAPIHandler
+    └── rpc/[[...rest]]/route.ts      # oRPC RPCHandler
+```
+
+- **Shared chrome lives in layouts.** Client-side navigation between auth pages keeps the logo and the video mounted. Navigation between Overview, Inbox and Settings keeps the sidebar mounted. Never use `template.tsx` for that chrome.
+- **Why `(auth-shell)`:** `/onboarding` is protected, so it can't sit under the public `/auth/*`, but it shares the auth pages' frame. A route group gives both one layout without changing URLs.
+- **Why the dashboard has no group:** every dashboard screen lives under `/dashboard` (later `inbox/[conversationId]` and `settings/*`), so `app/dashboard/layout.tsx` already covers them. Add a group only if a URL outside `/dashboard` ever needs the sidebar.
+- **Cache Components is on** (`cacheComponents` + `partialPrefetching` in `next.config.ts`). Session reads happen inside `<Suspense>` so the static shell streams first. `force-dynamic` isn't used (Cache Components forbids it).
 
 The widget's embed script (the small loader a customer pastes into their site) lives in `apps/web/embed/` but has its own tiny build, separate from Next.js: **esbuild** bundles it to `apps/web/public/embed.js` (git-ignored, rebuilt by `dev` and `build`), served with a five-minute cache under a stable filename.
 
@@ -110,8 +137,34 @@ Errors are typed with the contract's `errors` definitions and thrown as `ORPCErr
 
 ## 6. Auth
 
-- **Neon Auth (Managed Better Auth)** handles owner accounts: email and password, magic link (fallback: an emailed 6-digit code, or drop it), Google sign-in, email verification by 6-digit code, and password reset. Emails go through Neon's shared sender.
-- Sessions are read **server-side** in `ownerProcedure` and in server components.
+- **Neon Auth (Managed Better Auth)** handles owner accounts: email and password, magic link, Google sign-in, email verification by 6-digit code, and password reset by 6-digit code. Emails go through Neon's shared sender. Magic links work on the shared sender (verified Dec 8, 2026), so there is no emailed sign-in code.
+  - Server SDK: `apps/web/lib/auth/server.ts` (`createNeonAuth` from `@neon/auth/next/server` with `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`, both server-only). `app/api/auth/[...path]/route.ts` exports `auth.handler()`. The browser uses `createAuthClient()` from `@neon/auth/next` with no arguments, talking to that same-origin proxy.
+  - Verification: `emailOtp.verifyEmail({ email, otp })`, with auto sign-in after verification. Reset: `emailOtp.requestPasswordReset({ email })`, then `emailOtp.resetPassword({ email, otp, password })` (`/email-otp/reset-password`). The link-based reset isn't used.
+  - Neon's **Organization plugin is unused** (disabled on `development`). Membership lives only in our `Workspace` and `Member` tables. `Member.userId` holds the Neon Auth user id as a plain unique string, with no cross-schema foreign key.
+  - **No server actions in auth.** Forms call `authClient` from client components. Server components and route handlers call `auth.getSession()`.
+- **`proxy.ts` composition.** `/widget/*` (and future embed paths) returns before Neon Auth runs, and that branch is where the per-workspace `frame-ancestors` CSP below is set. Every other page request goes to the function returned by `auth.middleware({ loginUrl: "/auth/sign-in", publicRoutes: ["/", "/auth"] })`. `/api` and `/rpc` are left out of the matcher because every procedure authenticates itself, and `/api/auth` is the auth route handler. Leaving them out saves a session round trip per call. The OpenAPI and RPC handlers add oRPC's GET-method CSRF protection. Delegating to it is safe: it is a plain `(req: NextRequest) => Promise<NextResponse>`. It also completes OAuth and magic-link callbacks (`?neon_auth_session_verifier=`), so callback URLs must not be on skipped paths. It checks only that a session exists, never `emailVerified`.
+- **Access is enforced in three places, never only in a layout**, because layouts persist across client navigation and can be skipped:
+  - `proxy.ts`, which redirects signed-out requests;
+  - each protected page, through `lib/auth/gate.ts` (`requireOwner()`, `requireVerifiedWithoutWorkspace()`, called inside `<Suspense>`);
+  - every procedure.
+- **Base procedures.** `userProcedure` requires a session with `emailVerified === true` and adds `user`. It is used only for first-run calls (`onboarding.status`, `onboarding.createWorkspace`). `ownerProcedure` builds on it, loads the caller's `Member`, and adds `user` and `workspaceId`. Errors: `UNAUTHORIZED` (401), `EMAIL_NOT_VERIFIED` (403), `NO_WORKSPACE` (409).
+- **Routing gates:**
+  - signed out → `/auth/sign-in`;
+  - signed in but unverified → `/auth/verify`;
+  - verified without a membership → `/onboarding`;
+  - verified with a membership → the dashboard.
+  - Signed-in users who open an auth page are sent onward.
+- **Production auth checklist (deferred to launch):**
+  - custom SMTP;
+  - our own Google OAuth app, per branch;
+  - trusted domains;
+  - disable localhost;
+  - mirror `development`'s settings: verification email on sign-up and on sign-in, the OTP method, magic link on with sign-up allowed and a 15-minute expiry, the Organization plugin off, and sessions revoked on password reset;
+  - a new `NEON_AUTH_COOKIE_SECRET` on Vercel.
+- Sessions are read **server-side** in `ownerProcedure` and in server components. Page gates go through the same procedures, using the in-process oRPC client (`me.get`, `onboarding.status`), so pages and API decide access identically and the gate's result seeds the page's TanStack Query cache.
+- **Session cache window.** Neon's SDK keeps a signed session cache cookie. Its lifetime (`cookies.sessionDataTtl`) is set to 60 seconds, so a revoked session (for example after a password reset) stops working within a minute.
+- Auth cookies are `__Secure-` cookies. They work on `http://localhost`, but not over plain http on a LAN IP. Test real phones over https (for example a tunnel).
+- The verify and reset screens carry the email in the query string (`?email=`). That is accepted: the default referrer policy keeps it on our origin.
 - **Visitor tokens** are JWTs we sign ourselves with `jose`. They're long-lived, refreshed periodically, bound to one workspace, and stored in the widget iframe's browser storage. Only a hash is stored in the database.
   - HS256, `aud: "widget"`, claims `{ sub: visitorId, wid: workspaceId, host, vsk }`, 30-day lifetime, re-issued by `widget.start` once a day. `vsk` is a random per-visitor secret; the database keeps only its SHA-256, so refreshing a token in one tab doesn't sign out another.
   - `visitorProcedure` reads the token from `Authorization: Bearer`, checks it against the stored hash, and rejects it once its `host` is no longer an allowed domain, so removing a domain cuts off tokens already issued.
@@ -264,7 +317,7 @@ Your training data is likely out of date for these. Always check the linked sour
 
 1. ~~Models~~ Resolved: see section 8
 2. ~~DOCX support~~ Resolved: deferred
-3. Whether magic links work with Neon's shared email sender
+3. ~~Whether magic links work with Neon's shared email sender~~ Resolved: magic links work on Neon's shared sender; verified Dec 8, 2026 (section 6)
 4. DiceBear avatar style
 5. ~~PartyServer details~~ Resolved: `Conversation` and `Workspace` party classes with hibernation, rooms named by id, sockets opened with short-lived Next-minted realtime tokens checked in `onBeforeConnect`, and publishing over HTTP with a separate secret (see section 7)
 6. ~~How Prisma 8 connects to Neon on Vercel and in Neon Functions~~ Resolved: the same `postgres()` runtime over `pg` with the pooled `DATABASE_URL` in both; the Neon Function bundles `packages/db` as TypeScript source. pgvector comes from `@prisma/orm-extension-pgvector` 8.0.0-rc.13, registered in `prisma.config.ts` and the client; the HNSW index is hand-written in the migration

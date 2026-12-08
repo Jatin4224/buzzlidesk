@@ -147,6 +147,28 @@ Copy lives in `app/page.tsx`, so changing words never means touching a component
 2. Need a new primitive? Run `npx shadcn@latest add <component>` from `apps/web`, then customize it in place. When the CLI asks to overwrite an existing file such as `button.tsx`, answer **no**: it holds our variants.
 3. Need a value that isn't a token? Add the token to `globals.css` first, then use its utility.
 
+### Auth pages
+
+Built from the shadcn blocks **`login-02`** and **`signup-02`**, not from scratch.
+
+- One shared layout, `app/(auth-shell)/layout.tsx`, holds the two-column frame: the BuzzliDesk mark and name top left (linking to `/`), the form column, and the right-hand panel.
+- Each page renders only its form, so moving between sign-in, sign-up, verify and password reset never remounts the logo or the video. `/onboarding` sits in the same route group and shares the frame.
+- Forms use the block's `Field*` primitives, React Hook Form and Zod. Codes use the shadcn `InputOTP`.
+- The right panel plays the landing page's background video (decorative, `aria-hidden`). It is hidden below `lg`, and the `<video>` is only mounted once `(min-width: 1024px)` matches, so phones never download it. Reduced motion shows a still panel instead.
+- Colours are the neutral semantic tokens, light by default and dark under `prefers-color-scheme`.
+
+### Dashboard shell
+
+Built from the shadcn block **`dashboard-01`**, stripped of its demo content (charts, table, cards, documents and secondary nav).
+
+- `app/dashboard/layout.tsx` holds `SidebarProvider`, `AppSidebar`, `SidebarInset` and `SiteHeader` (sidebar trigger and page title). Overview, Inbox and Settings are pages inside it, so navigation re-renders only the inset. `loading.tsx` puts a skeleton in the inset, never around the sidebar.
+- Sidebar header: the logo mark and "BuzzliDesk", linking to `/dashboard`.
+- Navigation: exactly **Overview**, **Inbox** and **Settings**, with the active state from the pathname. Add new screens as pages under these sections before adding sidebar items.
+- Footer: `NavUser` with the owner's name, email and initials avatar. Its menu holds only Sign out.
+- Below `md` the sidebar is an off-canvas sheet. On desktop it collapses to an icon rail.
+- Colours are only the neutral semantic and `--sidebar-*` tokens, light and dark. Never use landing tokens here.
+- **Don't overwrite customized primitives.** `button.tsx` and `sheet.tsx` carry landing variants and `overlayClassName`. When `shadcn add` asks to overwrite them, answer no and never pass `--overwrite`. After any `add`, diff them and `globals.css`.
+
 ---
 
 ## 6. Layout
