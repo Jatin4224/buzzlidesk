@@ -1,34 +1,57 @@
+import { BookOpenText, Bot, UserRound } from "lucide-react"
+
 import { BackgroundVideo } from "@/components/landing/background-video"
 import { Hero, type HeroContent } from "@/components/landing/hero"
 import { SiteHeader } from "@/components/landing/site-header"
 import { StatsRow, type Stat } from "@/components/landing/stats-row"
 
+// Copy follows docs/PRD.md: the agent answers only from the knowledge base and
+// hands off to a person when it isn't sure. Stats are the PRD's v1 targets
+// (sections 3 and 5), not measured numbers.
 const HERO: HeroContent = {
   trust: {
     icons: [
-      <i key="ms" className="fa-brands fa-microsoft" />,
-      <i key="amzn" className="fa-brands fa-amazon" />,
-      <i key="g" className="fa-brands fa-google" />,
+      <BookOpenText key="docs" className="size-[1.2em]" strokeWidth={2.25} />,
+      <Bot key="agent" className="size-[1.2em]" strokeWidth={2.25} />,
+      <UserRound key="human" className="size-[1.2em]" strokeWidth={2.25} />,
     ],
-    label: "Trusted by 2000+ Enterprises",
+    label: "Your docs, your agent, your team",
   },
-  headline: ["Intelligence", "Designed To Evolve"],
+  headline: ["Support That", "Knows Its Limits"],
   subhead:
-    "Build applications that reason, adapt and collaborate using a modular AI platform designed for production.",
+    "Paste one snippet and your site gets a chat agent that answers only from your docs, and brings you in the moment it isn't sure.",
   cta: { label: "Get Started", href: "/dashboard" },
 }
 
 const STATS: Stat[] = [
-  { glyph: "<", to: 120, suffix: "ms", decimals: 0, label: "Inference Time" },
-  { glyph: "%", to: 99.99, suffix: "%", decimals: 2, label: "Platform Uptime" },
+  {
+    glyph: "<",
+    to: 2,
+    suffix: "s",
+    decimals: 0,
+    label: "To the first streamed word",
+  },
   {
     glyph: "*",
-    to: 24,
-    suffix: "/7",
+    to: 10,
+    suffix: " min",
     decimals: 0,
-    label: "Autonomous Runtime",
+    label: "From sign-up to live widget",
   },
-  { glyph: "#", to: 2.4, suffix: "M", decimals: 1, label: "Context Windows" },
+  {
+    glyph: "%",
+    to: 100,
+    suffix: "%",
+    decimals: 0,
+    label: "Answers from your own docs",
+  },
+  {
+    glyph: "#",
+    to: 1,
+    suffix: " snippet",
+    decimals: 0,
+    label: "To install on any site",
+  },
 ]
 
 export default function LandingPage() {
