@@ -25,11 +25,11 @@ model User {
 Every model you define in your contract can be queried from your app. Your editor will autocomplete the query methods and show you what type each model field is:
 
 ```typescript
-import { db } from './prisma/db';
+import { db } from "./prisma/db"
 
-const user = await db.orm.public.User
-  .where({ email: 'alice@example.com' })
-  .first();
+const user = await db.orm.public.User.where({
+  email: "alice@example.com",
+}).first()
 
 // Your editor will show the type of user as
 // { id: number; email: string; username: string | null; name: string | null; createdAt: Date; posts: Post[] } | null
@@ -49,9 +49,13 @@ If you use a framework like Next.js or Vite, the Prisma ORM plugin will do this 
 [`prisma.config.ts`](prisma.config.ts) tells the CLI where your contract lives and how to connect to your database. It loads environment variables from `.env` automatically:
 
 ```typescript
-import 'dotenv/config';
-import { defineConfig as ormConfig, postgres18, postgresDriver } from '@prisma/orm-postgres/config';
-import { definePrismaConfig } from 'prisma/config';
+import "dotenv/config"
+import {
+  defineConfig as ormConfig,
+  postgres18,
+  postgresDriver,
+} from "@prisma/orm-postgres/config"
+import { definePrismaConfig } from "prisma/config"
 
 export default definePrismaConfig({
   orm: ormConfig({
@@ -60,10 +64,10 @@ export default definePrismaConfig({
       requiredCapabilities: [...postgres18, ...postgresDriver],
     },
     db: {
-      connection: process.env['DATABASE_URL']!,
+      connection: process.env["DATABASE_URL"]!,
     },
   }),
-});
+})
 ```
 
 Notice the `DATABASE_URL` above? It's defined in your [`.env`](./.env) file:
@@ -86,13 +90,13 @@ pnpm prisma migration status    # Show migration status
 
 ### Files
 
-| File | Purpose |
-|---|---|
-| [`prisma/contract.prisma`](prisma/contract.prisma) | Your data contract — define your models here |
-| [`prisma.config.ts`](prisma.config.ts) | CLI configuration |
-| [`prisma/db.ts`](prisma/db.ts) | Database client — `import { db } from './prisma/db'` |
-| `prisma/contract.json` | Compiled contract (generated) |
-| `prisma/contract.d.ts` | Contract types (generated) |
+| File                                               | Purpose                                              |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| [`prisma/contract.prisma`](prisma/contract.prisma) | Your data contract — define your models here         |
+| [`prisma.config.ts`](prisma.config.ts)             | CLI configuration                                    |
+| [`prisma/db.ts`](prisma/db.ts)                     | Database client — `import { db } from './prisma/db'` |
+| `prisma/contract.json`                             | Compiled contract (generated)                        |
+| `prisma/contract.d.ts`                             | Contract types (generated)                           |
 
 ### Workflow
 
