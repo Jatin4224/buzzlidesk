@@ -10,8 +10,8 @@ How BuzzliDesk looks and how to build UI for it. [`PRD.md`](./PRD.md) says what 
 
 1. **One stage, one message.** The landing page is a single viewport: header, one claim, one action, proof underneath. Nothing scrolls, and no card grids compete with the headline.
 2. **Black stage, white type, soft light.** Everything sits on black or on the video. Contrast comes from white type and white pills, and emphasis comes from a soft glow, not from colour.
-3. **Dot-matrix for the voice, Inter for the work.** The pixel face is only for the headline and stat glyphs. Every label, link, button and paragraph is set in Inter.
-4. **Honest copy.** Say what BuzzliDesk does: answers only from your docs, and hands off when it isn't sure. Don't use invented customer logos, user counts or uptime figures. Stats on the landing page are the PRD's v1 targets, and the code says so.
+3. **Geist for everything.** One family across the product: **Geist Pixel** (Square) for the voice, the headline and stat glyphs; **Geist Sans** for the work, every label, link, button and paragraph; **Geist Mono** for code.
+4. **Sell the time saved, honestly.** The pitch is that owners stop sitting in the inbox answering the same questions, because the agent answers visitors from their docs and only calls them in when a person is needed. Don't use invented customer logos, user counts or uptime figures. Stats on the landing page are the PRD's v1 goals, and the code says so.
 5. **Primitives first.** shadcn/ui on Base UI, styled with Tailwind tokens. Customize through variants and props in `components/ui`, never through one-off CSS.
 
 ---
@@ -54,23 +54,23 @@ The dashboard and the widget use shadcn's neutral theme tokens (`--background`, 
 
 ## 3. Typography
 
-| Role                            | Face                                                                               | Loaded by                                                                                                                        | Token / utility       |
-| ------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| UI and body                     | **Inter** 400 / 500 / 600                                                          | `next/font/google` in `app/layout.tsx` (`--font-inter`)                                                                          | `font-sans` (default) |
-| Display (headline, stat glyphs) | **BubbledotICG-FinePos**, falling back to **Geist Pixel Circle**, then `monospace` | BubbledotICG: OnlineWebFonts stylesheet in `app/layout.tsx`. Geist Pixel Circle: the `geist` package (`geist/font/pixel/circle`) | `font-display`        |
-| Code                            | Geist Mono                                                                         | `next/font/google` (`--font-geist-mono`)                                                                                         | `font-mono`           |
+| Role                            | Face                                               | Loaded by                                                                                                                                                   | Token / utility       |
+| ------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| UI and body                     | **Geist Sans**                                     | `geist/font/sans` in `app/layout.tsx` (`--font-geist-sans`)                                                                                                 | `font-sans` (default) |
+| Display (headline, stat glyphs) | **Geist Pixel Square**, falling back to Geist Mono | `geist/font/pixel` (`GeistPixelSquare`, `--font-geist-pixel-square`). For a different texture, swap in Circle, Grid, Triangle or Line from the same package | `font-display`        |
+| Code                            | **Geist Mono**                                     | `geist/font/mono` (`--font-geist-mono`)                                                                                                                     | `font-mono`           |
 
 **Scale used on the landing page** (fluid, `clamp()`):
 
-| Element    | Size                                                              | Other                                                                                                                                                                               |
-| ---------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Headline   | `clamp(28px, 6.2vw, 80px)`; `clamp(28px, 10.5vw, 56px)` at ≤720px | Two lines, `nowrap`, line-height 1.12 (1.05 ≤720, 1.04 ≤420), tracking −0.04em (−0.08em ≤720, −0.09em ≤420), solid white with a soft dark text shadow for legibility over the video |
-| Subhead    | `clamp(13.5px + 2pt, 1.55vw + 2pt, 16.5px + 2pt)`                 | Inter 400, line-height 1.55, max-width `min(500px, 92%)`                                                                                                                            |
-| Nav links  | `clamp(13px, 1.4vw, 15px)`                                        | Inter 500, tracking −0.01em                                                                                                                                                         |
-| CTA        | `clamp(13.5px, 1.5vw, 14.5px)`                                    | Inter 600                                                                                                                                                                           |
-| Stat value | `clamp(18px, 2.2vw, 26px)`                                        | Inter 500, tracking −0.025em, `tabular-nums`                                                                                                                                        |
-| Stat glyph | `clamp(22px, 3vw, 33px)`                                          | Display face                                                                                                                                                                        |
-| Stat label | `clamp(11px, 1.2vw, 12.5px)`                                      | `text-haze`                                                                                                                                                                         |
+| Element    | Size                                                           | Other                                                                                                                                                                                |
+| ---------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Headline   | `clamp(28px, 6.2vw, 80px)`; `clamp(26px, 9vw, 52px)` at ≤720px | Two lines, `nowrap`, line-height 1.12 (1.05 ≤720, 1.04 ≤420), tracking −0.02em (−0.03em ≤720, −0.035em ≤420), solid white with a soft dark text shadow for legibility over the video |
+| Subhead    | `clamp(13.5px + 2pt, 1.55vw + 2pt, 16.5px + 2pt)`              | Geist Sans 400, line-height 1.55, max-width `min(500px, 92%)`                                                                                                                        |
+| Nav links  | `clamp(13px, 1.4vw, 15px)`                                     | Geist Sans 500, tracking −0.01em                                                                                                                                                     |
+| CTA        | `clamp(13.5px, 1.5vw, 14.5px)`                                 | Geist Sans 600                                                                                                                                                                       |
+| Stat value | `clamp(18px, 2.2vw, 26px)`                                     | Geist Sans 500, tracking −0.025em, `tabular-nums`                                                                                                                                    |
+| Stat glyph | `clamp(22px, 3vw, 33px)`                                       | Display face                                                                                                                                                                         |
+| Stat label | `clamp(11px, 1.2vw, 12.5px)`                                   | `text-haze`                                                                                                                                                                          |
 
 Labels are sentence case. The display face is for short phrases only: never body copy, buttons or anything a user must read closely.
 
@@ -168,14 +168,12 @@ Copy lives in `app/page.tsx`, so changing words never means touching a component
 
 ## 8. Assets and licences
 
-| Asset                          | Source                                                                     | Notes                                                                                                                                                                              |
-| ------------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Logo mark                      | `apps/web/public/logo.svg` (a black speech bubble with three dots)         | Placeholder mark. Replace it with the final logo at the same path                                                                                                                  |
-| Background video               | CloudFront MP4 (13.8 MB), URL in `components/landing/background-video.tsx` | Hosted externally. Move it to our own storage before launch so we control availability                                                                                             |
-| BubbledotICG-FinePos           | OnlineWebFonts, **CC BY 4.0**                                              | **Attribution is required.** Add the credit ("Font made from Web Fonts, licensed by CC BY 4.0" with a link to onlinewebfonts.com) to a public credits page or footer before launch |
-| Geist Pixel Circle, Geist Mono | Vercel `geist` package, OFL                                                | Bundled by Next.js                                                                                                                                                                 |
-| Inter                          | Google Fonts, OFL                                                          | Bundled by `next/font`                                                                                                                                                             |
-| Icons                          | `lucide-react`                                                             | The trust row uses `BookOpenText`, `Bot` and `UserRound`                                                                                                                           |
+| Asset                               | Source                                                                     | Notes                                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Logo mark                           | `apps/web/public/logo.svg` (a black speech bubble with three dots)         | Placeholder mark. Replace it with the final logo at the same path                      |
+| Background video                    | CloudFront MP4 (13.8 MB), URL in `components/landing/background-video.tsx` | Hosted externally. Move it to our own storage before launch so we control availability |
+| Geist Sans, Geist Mono, Geist Pixel | Vercel `geist` package, OFL                                                | Bundled and self-hosted by `next/font`, no external requests                           |
+| Icons                               | `lucide-react`                                                             | The trust row uses `BookOpenText`, `Bot` and `UserRound`                               |
 
 ---
 

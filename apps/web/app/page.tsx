@@ -5,9 +5,10 @@ import { Hero, type HeroContent } from "@/components/landing/hero"
 import { SiteHeader } from "@/components/landing/site-header"
 import { StatsRow, type Stat } from "@/components/landing/stats-row"
 
-// Copy follows docs/PRD.md: the agent answers only from the knowledge base and
-// hands off to a person when it isn't sure. Stats are the PRD's v1 targets
-// (sections 3 and 5), not measured numbers.
+// The pitch: the agent answers visitors so the owner doesn't have to sit in the
+// inbox all day (docs/PRD.md section 1). It answers only from the owner's docs
+// and hands off when it isn't sure. Stats are the PRD's v1 goals (sections 3
+// and 5), not measured numbers.
 const HERO: HeroContent = {
   trust: {
     icons: [
@@ -15,24 +16,31 @@ const HERO: HeroContent = {
       <Bot key="agent" className="size-[1.2em]" strokeWidth={2.25} />,
       <UserRound key="human" className="size-[1.2em]" strokeWidth={2.25} />,
     ],
-    label: "Your docs, your agent, your team",
+    label: "Answers from your docs, around the clock",
   },
-  headline: ["Support That", "Knows Its Limits"],
+  headline: ["Stop Answering", "The Same Questions"],
   subhead:
-    "Paste one snippet and your site gets a chat agent that answers only from your docs, and brings you in the moment it isn't sure.",
+    "BuzzliDesk's AI agent answers your visitors from your own docs, day and night, and only calls you in when someone really needs a person.",
   cta: { label: "Get Started", href: "/dashboard" },
 }
 
 const STATS: Stat[] = [
   {
+    glyph: "*",
+    to: 24,
+    suffix: "/7",
+    decimals: 0,
+    label: "Answering, even while you sleep",
+  },
+  {
     glyph: "<",
     to: 2,
     suffix: "s",
     decimals: 0,
-    label: "To the first streamed word",
+    label: "Until the first word of a reply",
   },
   {
-    glyph: "*",
+    glyph: "#",
     to: 10,
     suffix: " min",
     decimals: 0,
@@ -44,13 +52,6 @@ const STATS: Stat[] = [
     suffix: "%",
     decimals: 0,
     label: "Answers from your own docs",
-  },
-  {
-    glyph: "#",
-    to: 1,
-    suffix: " snippet",
-    decimals: 0,
-    label: "To install on any site",
   },
 ]
 

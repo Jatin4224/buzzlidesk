@@ -53,7 +53,7 @@ export function Hero({ content }: { content: HeroContent }) {
     <section className="relative z-[1] flex w-full max-w-[900px] flex-1 flex-col items-center justify-center text-center">
       <TrustRow {...content.trust} />
 
-      <h1 className="font-display text-paper text-[clamp(28px,6.2vw,80px)] leading-[1.12] font-normal tracking-[-0.04em] [text-shadow:0_2px_24px_rgb(0_0_0/0.35)] max-[720px]:text-[clamp(28px,10.5vw,56px)] max-[720px]:leading-[1.05] max-[720px]:tracking-[-0.08em] max-[420px]:leading-[1.04] max-[420px]:tracking-[-0.09em]">
+      <h1 className="font-display text-paper text-[clamp(28px,6.2vw,80px)] leading-[1.12] font-normal tracking-[-0.02em] [text-shadow:0_2px_24px_rgb(0_0_0/0.35)] max-[720px]:text-[clamp(26px,9vw,52px)] max-[720px]:leading-[1.05] max-[720px]:tracking-[-0.03em] max-[420px]:leading-[1.04] max-[420px]:tracking-[-0.035em]">
         {content.headline.map((line, i) => (
           <span
             key={line}
