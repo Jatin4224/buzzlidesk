@@ -1,5 +1,4 @@
-const VIDEO_URL =
-  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260809_012548_ef22562c-c0ae-4816-ad9d-f8922af4e6a7.mp4"
+import { HERO_VIDEO_URL } from "./video-source"
 
 export function BackgroundVideo() {
   return (
@@ -11,7 +10,7 @@ export function BackgroundVideo() {
         loop
         playsInline
       >
-        <source src={VIDEO_URL} type="video/mp4" />
+        <source src={HERO_VIDEO_URL} type="video/mp4" />
       </video>
     </div>
   )

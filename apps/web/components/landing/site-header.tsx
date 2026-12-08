@@ -67,7 +67,7 @@ export function SiteHeader() {
         size="nav"
         className="hidden min-[721px]:inline-flex"
         nativeButton={false}
-        render={<Link href="/dashboard" />}
+        render={<Link href="/auth/sign-in" />}
       >
         Sign in
       </Button>
@@ -130,7 +130,9 @@ export function SiteHeader() {
             className="animate-link-in mt-2 w-full motion-reduce:animate-none"
             style={{ ["--d" as string]: "0.3s" }}
             nativeButton={false}
-            render={<Link href="/dashboard" onClick={() => setOpen(false)} />}
+            render={
+              <Link href="/auth/sign-in" onClick={() => setOpen(false)} />
+            }
           >
             Sign in
           </Button>
