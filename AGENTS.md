@@ -32,9 +32,14 @@ These hold in every change:
 
 ## Repo state
 
-The layout follows TECH-STACK §2. Built so far: `apps/web` (Next.js 16, App Router, Tailwind 4) and `packages/shared` (Zod, oRPC contract). Create `packages/db`, `apps/realtime` and `apps/functions` as their milestones need them. Workspace packages export TypeScript source, and `apps/web` compiles them through `transpilePackages`.
+The layout follows TECH-STACK §2, and every app and package exists as a scaffold. Workspace packages export TypeScript source, and `apps/web` compiles them through `transpilePackages`.
 
-Local machine: Windows, Node 22.18, pnpm 10. Prisma 8 needs Node 24, so before creating `packages/db`, ask the user whether to upgrade Node or use the Prisma 7.10 fallback (TECH-STACK §5).
+- `apps/web`: Next.js 16, Tailwind 4, shadcn/ui (`base-nova` style on Base UI, so use `render`, not `asChild`). Run `npx shadcn@latest add <component>` from `apps/web`.
+- `packages/db`: Prisma 8. Its API differs from Prisma 7: queries are `db.orm.public.<Model>`, client-side ids use `@onCreate(uuid())`, and `packages/db/prisma-8.md` is the quick reference. After editing `prisma/contract.prisma`, run `pnpm db:emit` and commit the regenerated contract files.
+- `apps/realtime`: a PartyServer Worker that refuses every connection until realtime tokens land in milestone 1. Run `pnpm --filter @buzzlidesk/realtime types` after editing `wrangler.jsonc`.
+- `apps/functions` plus the root `neon.ts`: the `jobs` function, its routes stubbed with 501 until milestones 2 and 4.
+
+Local machine: Windows, Node 22.18, pnpm 10.
 
 ## Working rhythm
 

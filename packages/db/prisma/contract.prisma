@@ -1,0 +1,26 @@
+// use prisma-8
+
+// Data model: docs/PRD.md section 8. Every workspace-owned table carries
+// workspaceId, and every query filters on it (AGENTS.md, "Tenant isolation").
+// Later milestones add sources, chunks (pgvector), visitors, conversations,
+// messages and agent_turns.
+
+model Workspace {
+  id        String             @id @onCreate(uuid())
+  name      String
+  members   Member[]
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+// The workspace <-> member link stays separate so v2 can add teams (PRD A-3).
+model Member {
+  id          String             @id @onCreate(uuid())
+  workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId String
+  // The Neon Auth user id.
+  userId      String             @unique
+  role        String             @default("owner")
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}

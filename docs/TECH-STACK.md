@@ -98,7 +98,7 @@ Errors are typed with the contract's `errors` definitions and thrown as `ORPCErr
 
 ## 5. Data: Prisma 8 + Neon Postgres
 
-- **Prisma 8 (release candidate)** is used for its native, typed pgvector support (`@prisma/orm-extension-pgvector`): `vector(N)` columns and typed `cosineDistance` / `cosineSimilarity` queries. Prisma 8 requires Node.js 24+, which Vercel and Neon Functions both provide.
+- **Prisma 8 (release candidate)** is used for its native, typed pgvector support (`@prisma/orm-extension-pgvector`): `vector(N)` columns and typed `cosineDistance` / `cosineSimilarity` queries. Prisma 8 supports Node.js `^22.18.0 || ^24.11.0 || >=26` (8.0.0-rc.40), so local Node 22.18, Vercel and Neon Functions (Node 24) all work. The contract source is `packages/db/prisma/contract.prisma`; `pnpm db:emit` regenerates `contract.json` and `contract.d.ts`, which are committed.
 - **Fallback:** if Prisma 8 proves unstable, drop to **Prisma 7.10** (stable), with the vector column as `Unsupported("vector")` and the two vector operations (saving chunk embeddings, similarity search) as raw SQL. The change is contained in `packages/db`.
 - **`packages/db`** owns the schema, migrations, the generated client, and all data-access functions. `apps/web` and `apps/functions` import from it and never create their own clients.
 - **Migrations** run against the Neon `development` branch first, then `production`.

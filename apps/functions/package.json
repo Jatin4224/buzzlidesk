@@ -1,0 +1,19 @@
+{
+  "name": "@buzzlidesk/functions",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@neon/config": "^1.14.18",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@buzzlidesk/db": "workspace:*",
+    "unpdf": "^3.0.0"
+  }
+}
