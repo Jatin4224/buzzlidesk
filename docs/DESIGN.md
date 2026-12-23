@@ -46,7 +46,7 @@ Defined once in [`apps/web/app/globals.css`](../apps/web/app/globals.css) inside
 
 ### App surfaces (dashboard, widget)
 
-The dashboard and the widget use shadcn's neutral theme tokens (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`…) from the same file, light by default and dark under `prefers-color-scheme: dark`. Use those semantic names (`bg-background`, `text-muted-foreground`), never the landing tokens, so both themes keep working.
+The dashboard and the widget use shadcn's neutral theme tokens (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`…) from the same file, light in `:root` and dark in `.dark`. `next-themes` puts the class on `<html>`: it follows the OS until the owner picks Light or Dark in the dashboard header, and remembers the choice. Use those semantic names (`bg-background`, `text-muted-foreground`), never the landing tokens, so both themes keep working.
 
 **Widget accent colours (PRD D-9, planned).** Owners pick one accent per workspace: blue (default), indigo, violet, pink, red, orange or green, each paired with a readable text colour chosen automatically. When the widget is built, define them as `--accent-*` tokens here and pass the chosen one to the iframe as a CSS variable. Don't hard-code hex values in widget components.
 
@@ -146,6 +146,28 @@ Copy lives in `app/page.tsx`, so changing words never means touching a component
 1. Need a new look for an existing primitive? Add a variant or size to its `cva` config in `components/ui/<name>.tsx`, and add it to the tables above.
 2. Need a new primitive? Run `npx shadcn@latest add <component>` from `apps/web`, then customize it in place. When the CLI asks to overwrite an existing file such as `button.tsx`, answer **no**: it holds our variants.
 3. Need a value that isn't a token? Add the token to `globals.css` first, then use its utility.
+
+### Auth pages
+
+Built from the shadcn blocks **`login-02`** and **`signup-02`**, not from scratch.
+
+- One shared layout, `app/(auth-shell)/layout.tsx`, holds the two-column frame: the BuzzliDesk mark and name top left (linking to `/`), the form column, and the right-hand panel.
+- Each page renders only its form, so moving between sign-in, sign-up, verify and password reset never remounts the logo or the video. `/onboarding` sits in the same route group and shares the frame.
+- Forms use the block's `Field*` primitives, React Hook Form and Zod. Codes use the shadcn `InputOTP` directly, composed as in its docs (3 + separator + 3), with slots that fill the form column.
+- The right panel plays the landing page's background video (decorative, `aria-hidden`). It is hidden below `lg`, and the `<video>` is only mounted once `(min-width: 1024px)` matches, so phones never download it. Reduced motion shows a still panel instead.
+- Colours are the neutral semantic tokens, in the light or dark theme from `next-themes`.
+
+### Dashboard shell
+
+Built from the shadcn block **`dashboard-01`**, stripped of its demo content (charts, table, cards, documents and secondary nav).
+
+- `app/dashboard/layout.tsx` holds `SidebarProvider`, `AppSidebar`, `SidebarInset` and `SiteHeader` (sidebar trigger, page title and the `ModeToggle` theme menu: Light, Dark, System). Overview, Inbox and Settings are pages inside it, so navigation re-renders only the inset. `loading.tsx` puts a skeleton in the inset, never around the sidebar.
+- Sidebar header: the logo mark and "BuzzliDesk", linking to `/dashboard`.
+- Navigation: exactly **Overview**, **Inbox** and **Settings**, with the active state from the pathname. Add new screens as pages under these sections before adding sidebar items.
+- Footer: `NavUser` with the owner's name, email and initials avatar. Its menu holds only Sign out.
+- Below `md` the sidebar is an off-canvas sheet. On desktop it collapses to an icon rail.
+- Colours are only the neutral semantic and `--sidebar-*` tokens, light and dark. Never use landing tokens here.
+- **Don't overwrite customized primitives.** `button.tsx` and `sheet.tsx` carry landing variants and `overlayClassName`. When `shadcn add` asks to overwrite them, answer no and never pass `--overwrite`. After any `add`, diff them and `globals.css`.
 
 ---
 

@@ -21,7 +21,7 @@ const HERO: HeroContent = {
   headline: ["Stop Answering", "The Same Questions"],
   subhead:
     "BuzzliDesk's AI agent answers your visitors from your own docs, day and night, and only calls you in when someone really needs a person.",
-  cta: { label: "Get Started", href: "/dashboard" },
+  cta: { label: "Get Started", href: "/auth/sign-up" },
 }
 
 const STATS: Stat[] = [

@@ -1,19 +1,39 @@
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Suspense } from "react"
+
+import {
+  OverviewWelcome,
+  OverviewWelcomeSkeleton,
+} from "@/components/dashboard/overview-welcome"
+import { requireOwner } from "@/lib/auth/gate"
+import { orpc } from "@/lib/orpc/query"
+import { getServerQueryClient } from "@/lib/orpc/server-query"
 
 export const metadata: Metadata = {
-  title: "Dashboard",
+  title: "Overview",
 }
 
-export default function DashboardPage() {
+export default function OverviewPage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6">
-      <h1 className="text-4xl font-semibold tracking-tight">
-        Hello from the dashboard
-      </h1>
-      <Link href="/" className="text-sm underline underline-offset-4">
-        Back home
-      </Link>
-    </main>
+    <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
+      <Suspense fallback={<OverviewWelcomeSkeleton />}>
+        <Overview />
+      </Suspense>
+    </div>
+  )
+}
+
+async function Overview() {
+  // requireOwner is cached per request, so the layout and page share one
+  // me.get call; seed the query cache with it instead of fetching again.
+  const me = await requireOwner()
+  const queryClient = getServerQueryClient()
+  queryClient.setQueryData(orpc.me.get.queryKey(), me)
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <OverviewWelcome />
+    </HydrationBoundary>
   )
 }
