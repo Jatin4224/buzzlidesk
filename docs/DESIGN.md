@@ -90,7 +90,7 @@ One curve everywhere: `--ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1)`. Each an
 
 Stats count up from zero with an ease-out-cubic curve (`components/landing/count-up.tsx`), once, when a quarter of the row is visible.
 
-**Reduced motion:** every animated element also carries `motion-reduce:animate-none`, and the count-up jumps straight to its final value. Add both to anything new that moves.
+**Reduced motion:** every animated element also carries `motion-reduce:animate-none`, and the count-up jumps straight to its final value. Hover and press movement (`translate`, `scale`, `rotate`) goes behind `motion-safe:`, for example `motion-safe:hover:scale-[1.02]`, and a transition that moves something carries `motion-reduce:transition-none`, because `animate-none` doesn't stop transitions. Colour, opacity and shadow changes can stay. The background video is hidden, leaving the black stage. Apply the same rules to anything new that moves.
 
 ---
 
@@ -173,7 +173,7 @@ Built from the shadcn block **`dashboard-01`**, stripped of its demo content (ch
 
 ## 6. Layout
 
-- **Landing stage:** `h-dvh overflow-hidden` on black; a column with header (shrinks to fit), hero (`flex-1`, centred) and stats (shrinks to fit). Padding `clamp(16px, 2.4vh, 28px)` vertical and `clamp(14px, 3vw, 32px)` horizontal. Content widths: header 720px, nav pill 430px, hero 900px, stats 920px.
+- **Landing stage:** `min-h-dvh` on black, so it fills one viewport and scrolls only when a short window can't fit it; a column with header (shrinks to fit), hero (`flex-1`, centred) and stats (shrinks to fit). Padding `clamp(16px, 2.4vh, 28px)` vertical and `clamp(14px, 3vw, 32px)` horizontal. Content widths: header 720px, nav pill as wide as its links up to 430px, hero 900px, stats 920px.
 - **Breakpoints:** `max-[720px]` (desktop nav becomes the burger, stats become 2×2, tighter headline tracking) and `max-[420px]` (smaller trust rings, tightest tracking). Check 375px, 720px and 1280px before calling UI done.
 - **Layers:** video at z-0, hero and stats at `z-[1]`, header at `z-[60]`, the Sheet overlay and popup at `z-50` (portalled).
 

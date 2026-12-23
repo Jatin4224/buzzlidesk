@@ -14,11 +14,12 @@ This project is set up for PostgreSQL. Prisma ORM also supports other databases.
 Your data contract is the heart of your application. It lives at [`prisma/contract.prisma`](prisma/contract.prisma) and describes your models:
 
 ```prisma
-model User {
-  id       Int     @id @default(autoincrement())
-  email    String  @unique
-  username String?
-  name     String?
+model Workspace {
+  id        String             @id @onCreate(uuid())
+  name      String
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+  // ...relations
 }
 ```
 
@@ -27,12 +28,12 @@ Every model you define in your contract can be queried from your app. Your edito
 ```typescript
 import { db } from "./prisma/db"
 
-const user = await db.orm.public.User.where({
-  email: "alice@example.com",
-}).first()
+const workspace = await db.orm.public.Workspace.select("id", "name")
+  .where({ id: workspaceId })
+  .first()
 
-// Your editor will show the type of user as
-// { id: number; email: string; username: string | null; name: string | null; createdAt: Date; posts: Post[] } | null
+// Your editor will show the type of workspace as
+// { id: string; name: string } | null
 ```
 
 Your contract has two companion files in the same directory:
@@ -40,9 +41,7 @@ Your contract has two companion files in the same directory:
 - **`contract.json`** — this tells your application what models exist, just like `package-lock.json` tells your package manager what dependencies your project has
 - **`contract.d.ts`** — this powers autocomplete and type checking in your editor
 
-Commit both files to git. When you change your contract, run `pnpm prisma contract emit` to update them.
-
-If you use a framework like Next.js or Vite, the Prisma ORM plugin will do this for you automatically.
+Commit both files to git. When you change your contract, run `pnpm db:emit` from the repo root to update them. Nothing does this for you: `apps/web` doesn't use the Prisma plugin, so `next dev` and `next build` don't regenerate the contract.
 
 ## Configuration
 
@@ -70,7 +69,7 @@ export default definePrismaConfig({
 })
 ```
 
-Notice the `DATABASE_URL` above? It's defined in your [`.env`](./.env) file:
+Notice the `DATABASE_URL` above? In this repo it comes from the root `.env.local`; load that before running a command that connects. To use a file in this package instead, copy the tracked [`.env.example`](./.env.example) to `.env` and set it there:
 
 ```env
 DATABASE_URL="postgresql://user:password@localhost:5432/mydb"
@@ -101,12 +100,20 @@ pnpm prisma migration status    # Show migration status
 ### Workflow
 
 1. Edit [`prisma/contract.prisma`](prisma/contract.prisma) to add or change models.
-2. Run `pnpm prisma contract emit` to regenerate the contract.
-3. Query your models — your IDE will autocomplete everything.
+2. Run `pnpm db:emit` from the repo root to regenerate the contract.
+3. From `packages/db`, with the root `.env.local` loaded, plan and apply the migration. Until then the client knows about your change but the database doesn't:
+
+   ```bash
+   pnpm exec prisma migration plan --name <slug>
+   pnpm exec prisma db migrate
+   ```
+
+4. Commit the regenerated contract files and `migrations/`.
+5. Query your models — your IDE will autocomplete everything.
 
 ## Monorepo notes (pnpm workspaces)
 
 If this project lives inside a pnpm workspace, a few things are worth knowing:
 
-- **Catalogs.** When the workspace's `pnpm-workspace.yaml` defines a `catalogs` entry for `prisma` or `@prisma/orm-postgres`, pnpm uses the catalog version everywhere — `init` does too. If you wanted the published `latest` instead, update or remove the catalog entry, then re-run `pnpm install`.
-- **`pnpm dlx`.** `pnpm dlx prisma@latest orm init …` works in any directory. Inside a workspace, pnpm still resolves dependencies through the workspace's catalog/overrides rather than the registry; expect the installed Prisma ORM packages to reflect the workspace's catalog rather than `latest`.
+- **Catalogs.** When the workspace's `pnpm-workspace.yaml` defines a `catalogs` entry for `prisma` or `@prisma/orm-postgres`, it applies only to dependencies declared as `"catalog:"`. This package pins exact versions in [`package.json`](package.json) instead, so to change the Prisma version, edit those pins and re-run `pnpm install`.
+- **`pnpm dlx`.** `pnpm dlx prisma@latest …` downloads the newest CLI from the registry and ignores the version pinned here. For work in this repo, run `pnpm exec prisma …` from `packages/db`.

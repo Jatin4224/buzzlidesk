@@ -189,9 +189,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "workspaceId",
                     "id"
                   ],
                   "targetFields": [
+                    "workspaceId",
                     "conversationId"
                   ]
                 },
@@ -205,9 +207,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "workspaceId",
                     "visitorId"
                   ],
                   "targetFields": [
+                    "workspaceId",
                     "id"
                   ]
                 },
@@ -449,9 +453,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "workspaceId",
                     "conversationId"
                   ],
                   "targetFields": [
+                    "workspaceId",
                     "id"
                   ]
                 },
@@ -570,9 +576,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "workspaceId",
                     "id"
                   ],
                   "targetFields": [
+                    "workspaceId",
                     "visitorId"
                   ]
                 },
@@ -845,26 +853,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Conversation_visitorId_idx_9d3ff46a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "visitorId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Conversation"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Visitor"
-                  }
-                },
-                {
-                  "index": {
                     "name": "Conversation_workspaceId_idx_ba65f874"
                   },
                   "onDelete": "cascade",
@@ -882,17 +870,31 @@
                     "namespaceId": "public",
                     "tableName": "Workspace"
                   }
+                },
+                {
+                  "index": {
+                    "name": "Conversation_workspaceId_visitorId_idx_d74d200a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "workspaceId",
+                      "visitorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Conversation"
+                  },
+                  "target": {
+                    "columns": [
+                      "workspaceId",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Visitor"
+                  }
                 }
               ],
               "indexes": [
-                {
-                  "columns": [
-                    "visitorId"
-                  ],
-                  "name": "Conversation_visitorId_idx_9d3ff46a",
-                  "prefix": "Conversation_visitorId_idx",
-                  "unique": false
-                },
                 {
                   "columns": [
                     "workspaceId"
@@ -909,6 +911,15 @@
                   ],
                   "name": "Conversation_workspaceId_state_lastMessageAt_idx_ddaa5492",
                   "prefix": "Conversation_workspaceId_state_lastMessageAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "workspaceId",
+                    "visitorId"
+                  ],
+                  "name": "Conversation_workspaceId_visitorId_idx_d74d200a",
+                  "prefix": "Conversation_workspaceId_visitorId_idx",
                   "unique": false
                 },
                 {
@@ -935,7 +946,14 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "workspaceId",
+                    "id"
+                  ]
+                }
+              ]
             },
             "Member": {
               "columns": {
@@ -1109,11 +1127,12 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Message_conversationId_idx_669215a6"
+                    "name": "Message_workspaceId_conversationId_idx_97f9ba37"
                   },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
+                      "workspaceId",
                       "conversationId"
                     ],
                     "namespaceId": "public",
@@ -1121,6 +1140,7 @@
                   },
                   "target": {
                     "columns": [
+                      "workspaceId",
                       "id"
                     ],
                     "namespaceId": "public",
@@ -1151,10 +1171,11 @@
               "indexes": [
                 {
                   "columns": [
+                    "workspaceId",
                     "conversationId"
                   ],
-                  "name": "Message_conversationId_idx_669215a6",
-                  "prefix": "Message_conversationId_idx",
+                  "name": "Message_workspaceId_conversationId_idx_97f9ba37",
+                  "prefix": "Message_workspaceId_conversationId_idx",
                   "unique": false
                 },
                 {
@@ -1269,6 +1290,12 @@
                   "columns": [
                     "tokenHash"
                   ]
+                },
+                {
+                  "columns": [
+                    "workspaceId",
+                    "id"
+                  ]
                 }
               ]
             },
@@ -1349,7 +1376,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "82a8852ccade2a514660381642c976e7b4c12f325c1bf111a2fcbb4e3c19de25"
+    "storageHash": "69f724bd12f2eeb9fd388dae8cf1b8fb699ce3dcabd054b2e0ee1bf78a08806f"
   },
   "execution": {
     "executionHash": "28eea213ce213595fdb86948f3e12fea7a3ffacb26dd7834849342fd50412acb",

@@ -57,9 +57,9 @@ const STATS: Stat[] = [
 
 export default function LandingPage() {
   return (
-    <div className="bg-ink text-paper relative h-dvh overflow-hidden">
+    <div className="bg-ink text-paper relative min-h-dvh overflow-x-clip">
       <BackgroundVideo />
-      <main className="flex h-full flex-col items-center px-[clamp(14px,3vw,32px)] py-[clamp(16px,2.4vh,28px)]">
+      <main className="flex min-h-dvh flex-col items-center px-[clamp(14px,3vw,32px)] py-[clamp(16px,2.4vh,28px)]">
         <SiteHeader />
         <Hero content={HERO} />
         <StatsRow stats={STATS} />

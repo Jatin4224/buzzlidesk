@@ -37,7 +37,7 @@ export function SiteHeader() {
 
       <nav
         aria-label="Main"
-        className="bg-paper shadow-nav hidden h-[clamp(44px,5.2vw,48px)] max-w-[430px] flex-1 items-center justify-between rounded-full px-2 py-1 min-[721px]:flex"
+        className="bg-paper shadow-nav hidden h-[clamp(44px,5.2vw,48px)] max-w-[430px] items-center justify-between rounded-full px-2 py-1 min-[721px]:flex"
       >
         {NAV_LINKS.map((link) => {
           const active = link.href === ACTIVE_HREF
@@ -79,7 +79,7 @@ export function SiteHeader() {
               variant={open ? "paper" : "pill"}
               size="orb-lg"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="relative hover:scale-100 min-[721px]:hidden"
+              className="relative motion-safe:hover:scale-100 min-[721px]:hidden"
             />
           }
         >
@@ -89,7 +89,7 @@ export function SiteHeader() {
               aria-hidden
               style={{ ["--y" as string]: `${offset}px` }}
               className={cn(
-                "bg-paper absolute top-1/2 left-1/2 h-[1.5px] w-[18px] -translate-x-1/2 translate-y-[calc(-50%+var(--y))] rounded-full transition-all duration-300",
+                "bg-paper absolute top-1/2 left-1/2 h-[1.5px] w-[18px] -translate-x-1/2 translate-y-[calc(-50%+var(--y))] rounded-full transition-all duration-300 motion-reduce:transition-none",
                 open && "bg-ink",
                 open && i === 0 && "translate-y-[-50%] rotate-45",
                 open && i === 1 && "opacity-0",
