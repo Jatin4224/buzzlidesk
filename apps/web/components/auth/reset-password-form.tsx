@@ -190,6 +190,7 @@ function ResetStep({
                 readOnly={isSubmitting}
                 aria-busy={isSubmitting || undefined}
                 aria-invalid={!!errors.otp || undefined}
+                aria-describedby={errors.otp ? "otp-error" : undefined}
               >
                 <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
                   <InputOTPSlot
@@ -223,7 +224,7 @@ function ResetStep({
               </InputOTP>
             )}
           />
-          <FieldError errors={[errors.otp]} />
+          <FieldError id="otp-error" errors={[errors.otp]} />
         </Field>
         <Field data-invalid={!!errors.password || undefined}>
           <FieldLabel htmlFor="password">New password</FieldLabel>
@@ -233,10 +234,11 @@ function ResetStep({
             autoComplete="new-password"
             className={tapInput}
             aria-invalid={!!errors.password || undefined}
+            aria-describedby={errors.password ? "password-error" : undefined}
             {...form.register("password")}
           />
           {errors.password ? (
-            <FieldError errors={[errors.password]} />
+            <FieldError id="password-error" errors={[errors.password]} />
           ) : (
             <FieldDescription>
               Must be at least 8 characters long.
@@ -253,9 +255,15 @@ function ResetStep({
             autoComplete="new-password"
             className={tapInput}
             aria-invalid={!!errors.confirmPassword || undefined}
+            aria-describedby={
+              errors.confirmPassword ? "confirm-password-error" : undefined
+            }
             {...form.register("confirmPassword")}
           />
-          <FieldError errors={[errors.confirmPassword]} />
+          <FieldError
+            id="confirm-password-error"
+            errors={[errors.confirmPassword]}
+          />
         </Field>
         <Field>
           <PendingButton type="submit" pending={isSubmitting}>

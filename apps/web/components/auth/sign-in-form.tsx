@@ -200,9 +200,10 @@ export function SignInForm({
             placeholder="m@example.com"
             className={tapInput}
             aria-invalid={!!errors.email || undefined}
+            aria-describedby={errors.email ? "email-error" : undefined}
             {...form.register("email")}
           />
-          <FieldError errors={[errors.email]} />
+          <FieldError id="email-error" errors={[errors.email]} />
         </Field>
         <Field data-invalid={!!errors.password || undefined}>
           <div className="flex items-center">
@@ -223,9 +224,10 @@ export function SignInForm({
             autoComplete="current-password"
             className={tapInput}
             aria-invalid={!!errors.password || undefined}
+            aria-describedby={errors.password ? "password-error" : undefined}
             {...form.register("password")}
           />
-          <FieldError errors={[errors.password]} />
+          <FieldError id="password-error" errors={[errors.password]} />
         </Field>
         <Field>
           <PendingButton type="submit" pending={isSubmitting} disabled={busy}>

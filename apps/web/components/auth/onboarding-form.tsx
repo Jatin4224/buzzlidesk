@@ -99,13 +99,14 @@ export function OnboardingForm({
             autoFocus
             maxLength={80}
             aria-invalid={!!errors.name || undefined}
+            aria-describedby={errors.name ? "name-error" : undefined}
             readOnly={pending}
             aria-busy={pending || undefined}
             className={tapInput}
             {...form.register("name")}
           />
           {errors.name ? (
-            <FieldError errors={[errors.name]} />
+            <FieldError id="name-error" errors={[errors.name]} />
           ) : (
             <FieldDescription>
               Your agent will introduce itself as this.

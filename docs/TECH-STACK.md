@@ -59,7 +59,7 @@ A pnpm workspace with three deployable apps and shared packages:
 
 ```
 apps/web/
-├── proxy.ts                    # /widget/* skips auth (frame-ancestors CSP lives here); everything else → auth.middleware
+├── proxy.ts                    # /widget/* skips auth (frame-ancestors CSP comes with the widget milestone); everything else → auth.middleware
 └── app/
     ├── page.tsx                # landing
     ├── (auth-shell)/           # route group: one static two-column layout (logo + landing video panel)
@@ -142,7 +142,7 @@ Errors are typed with the contract's `errors` definitions and thrown as `ORPCErr
   - Verification: `emailOtp.verifyEmail({ email, otp })`, with auto sign-in after verification. Reset: `emailOtp.requestPasswordReset({ email })`, then `emailOtp.resetPassword({ email, otp, password })` (`/email-otp/reset-password`). The link-based reset isn't used.
   - Neon's **Organization plugin is unused** (disabled on `development`). Membership lives only in our `Workspace` and `Member` tables. `Member.userId` holds the Neon Auth user id as a plain unique string, with no cross-schema foreign key.
   - **No server actions in auth.** Forms call `authClient` from client components. Server components and route handlers call `auth.getSession()`.
-- **`proxy.ts` composition.** `/widget/*` (and future embed paths) returns before Neon Auth runs, and that branch is where the per-workspace `frame-ancestors` CSP below is set. Every other page request goes to the function returned by `auth.middleware({ loginUrl: "/auth/sign-in", publicRoutes: ["/", "/auth"] })`. `/api` and `/rpc` are left out of the matcher because every procedure authenticates itself, and `/api/auth` is the auth route handler. Leaving them out saves a session round trip per call. The OpenAPI and RPC handlers add oRPC's GET-method CSRF protection. Delegating to it is safe: it is a plain `(req: NextRequest) => Promise<NextResponse>`. It also completes OAuth and magic-link callbacks (`?neon_auth_session_verifier=`), so callback URLs must not be on skipped paths. It checks only that a session exists, never `emailVerified`.
+- **`proxy.ts` composition.** `/widget/*` (and future embed paths) returns before Neon Auth runs, and that branch is where the per-workspace `frame-ancestors` CSP below will be set. **Deferred to the widget milestone:** today the branch sets no CSP. Every other page request goes to the function returned by `auth.middleware({ loginUrl: "/auth/sign-in", publicRoutes: ["/", "/auth"] })`. `/api` and `/rpc` are left out of the matcher because every procedure authenticates itself, and `/api/auth` is the auth route handler. Leaving them out saves a session round trip per call. The OpenAPI and RPC handlers add oRPC's GET-method CSRF protection. Delegating to it is safe: it is a plain `(req: NextRequest) => Promise<NextResponse>`. It also completes OAuth and magic-link callbacks (`?neon_auth_session_verifier=`), so callback URLs must not be on skipped paths. It checks only that a session exists, never `emailVerified`. The middleware also redirects to sign-in when Neon Auth is down, so for a request that carries a session cookie `proxy.ts` re-checks the session first and answers 503 during an outage.
 - **Access is enforced in three places, never only in a layout**, because layouts persist across client navigation and can be skipped:
   - `proxy.ts`, which redirects signed-out requests;
   - each protected page, through `lib/auth/gate.ts` (`requireOwner()`, `requireVerifiedWithoutWorkspace()`, called inside `<Suspense>`);

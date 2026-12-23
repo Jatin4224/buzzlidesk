@@ -23,6 +23,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { runAuth } from "@/lib/auth/errors"
 
 function initials(name: string, email: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -38,6 +39,7 @@ export function NavUser() {
   const { isMobile } = useSidebar()
   const router = useRouter()
   const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState<string | null>(null)
   const queryClient = useQueryClient()
   const { query, redirecting } = useMeQuery()
   const { data } = query
@@ -61,13 +63,18 @@ export function NavUser() {
 
   async function signOut() {
     setSigningOut(true)
-    try {
+    setSignOutError(null)
+    const result = await runAuth(async () => {
       // Loaded on demand: the auth client (Better Auth + zod) is the largest
       // chunk the dashboard would otherwise ship, and only sign-out needs it.
       const { authClient } = await import("@/lib/auth/client")
-      await authClient.signOut()
-    } catch {
-      // The session may already be gone; leave the dashboard regardless.
+      return authClient.signOut()
+    })
+    // 401: the session is already gone, so there is nothing left to end.
+    if (!result.ok && result.error.status !== 401) {
+      setSigningOut(false)
+      setSignOutError("Couldn't sign you out. Please try again.")
+      return
     }
     // The browser query cache outlives the session: wipe it so the next
     // owner to sign in on this tab never sees this one's data.
@@ -130,10 +137,20 @@ export function NavUser() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled={signingOut} onClick={signOut}>
+            <DropdownMenuItem
+              // Stays open so a failed sign-out can be shown and retried.
+              closeOnClick={false}
+              disabled={signingOut}
+              onClick={signOut}
+            >
               <LogOutIcon />
               Sign out
             </DropdownMenuItem>
+            {signOutError && (
+              <p role="alert" className="text-destructive px-1.5 py-1 text-xs">
+                {signOutError}
+              </p>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

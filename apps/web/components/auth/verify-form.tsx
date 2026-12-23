@@ -175,6 +175,7 @@ function CodeStep({
             readOnly={pending}
             aria-busy={pending || undefined}
             aria-invalid={!!codeError || undefined}
+            aria-describedby={codeError ? "code-error" : undefined}
           >
             <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
               <InputOTPSlot index={0} aria-invalid={!!codeError || undefined} />
@@ -188,7 +189,7 @@ function CodeStep({
               <InputOTPSlot index={5} aria-invalid={!!codeError || undefined} />
             </InputOTPGroup>
           </InputOTP>
-          <FieldError>{codeError}</FieldError>
+          <FieldError id="code-error">{codeError}</FieldError>
         </Field>
         <Field>
           <PendingButton type="submit" pending={pending}>
@@ -278,9 +279,10 @@ function AskForEmail({
             placeholder="m@example.com"
             className={tapInput}
             aria-invalid={!!errors.email || undefined}
+            aria-describedby={errors.email ? "email-error" : undefined}
             {...form.register("email")}
           />
-          <FieldError errors={[errors.email]} />
+          <FieldError id="email-error" errors={[errors.email]} />
         </Field>
         <Field>
           <PendingButton type="submit" pending={isSubmitting}>

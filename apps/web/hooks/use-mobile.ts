@@ -1,7 +1,7 @@
 import * as React from "react"
 
-const MOBILE_BREAKPOINT = 768
-const QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
+// Exactly where Tailwind's `md:` stops applying, at any browser font size.
+const QUERY = "(width < 48rem)"
 
 function subscribe(onChange: () => void) {
   const mql = window.matchMedia(QUERY)

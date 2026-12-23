@@ -48,6 +48,7 @@ type Values = z.infer<typeof schema>
 export function SignUpForm({ className }: { className?: string }) {
   const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
+  const [googlePending, setGooglePending] = useState(false)
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -56,6 +57,7 @@ export function SignUpForm({ className }: { className?: string }) {
   const { errors, isSubmitting } = form.formState
 
   async function onSubmit(values: Values) {
+    if (googlePending) return
     setServerError(null)
     const result = await runAuth(() =>
       authClient.signUp.email({
@@ -95,9 +97,10 @@ export function SignUpForm({ className }: { className?: string }) {
             placeholder="John Doe"
             className={cn("bg-background", tapInput)}
             aria-invalid={!!errors.name || undefined}
+            aria-describedby={errors.name ? "name-error" : undefined}
             {...form.register("name")}
           />
-          <FieldError errors={[errors.name]} />
+          <FieldError id="name-error" errors={[errors.name]} />
         </Field>
         <Field data-invalid={!!errors.email || undefined}>
           <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -108,10 +111,11 @@ export function SignUpForm({ className }: { className?: string }) {
             placeholder="m@example.com"
             className={cn("bg-background", tapInput)}
             aria-invalid={!!errors.email || undefined}
+            aria-describedby={errors.email ? "email-error" : undefined}
             {...form.register("email")}
           />
           {errors.email ? (
-            <FieldError errors={[errors.email]} />
+            <FieldError id="email-error" errors={[errors.email]} />
           ) : (
             <FieldDescription>
               We&apos;ll send a 6-digit code to verify it.
@@ -126,10 +130,11 @@ export function SignUpForm({ className }: { className?: string }) {
             autoComplete="new-password"
             className={cn("bg-background", tapInput)}
             aria-invalid={!!errors.password || undefined}
+            aria-describedby={errors.password ? "password-error" : undefined}
             {...form.register("password")}
           />
           {errors.password ? (
-            <FieldError errors={[errors.password]} />
+            <FieldError id="password-error" errors={[errors.password]} />
           ) : (
             <FieldDescription>
               Must be at least 8 characters long.
@@ -144,18 +149,32 @@ export function SignUpForm({ className }: { className?: string }) {
             autoComplete="new-password"
             className={cn("bg-background", tapInput)}
             aria-invalid={!!errors.confirmPassword || undefined}
+            aria-describedby={
+              errors.confirmPassword ? "confirm-password-error" : undefined
+            }
             {...form.register("confirmPassword")}
           />
-          <FieldError errors={[errors.confirmPassword]} />
+          <FieldError
+            id="confirm-password-error"
+            errors={[errors.confirmPassword]}
+          />
         </Field>
         <Field>
-          <PendingButton type="submit" pending={isSubmitting}>
+          <PendingButton
+            type="submit"
+            pending={isSubmitting}
+            disabled={googlePending}
+          >
             Create Account
           </PendingButton>
         </Field>
         <FieldSeparator>Or continue with</FieldSeparator>
         <Field>
-          <GoogleButton onError={setServerError} disabled={isSubmitting} />
+          <GoogleButton
+            onError={setServerError}
+            onPendingChange={setGooglePending}
+            disabled={isSubmitting}
+          />
           <FieldDescription className="px-6 text-center">
             Already have an account?{" "}
             <Link href="/auth/sign-in" className={tapLink}>

@@ -74,9 +74,10 @@ export function ForgotPasswordForm({ className }: { className?: string }) {
             placeholder="m@example.com"
             className={tapInput}
             aria-invalid={!!errors.email || undefined}
+            aria-describedby={errors.email ? "email-error" : undefined}
             {...form.register("email")}
           />
-          <FieldError errors={[errors.email]} />
+          <FieldError id="email-error" errors={[errors.email]} />
         </Field>
         <Field>
           <PendingButton type="submit" pending={isSubmitting}>
