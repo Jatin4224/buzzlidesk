@@ -2,16 +2,14 @@ import { APP_NAME } from "@buzzlidesk/shared/constants"
 import Image from "next/image"
 import Link from "next/link"
 
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 
 /** Top-left brand mark of the auth shell, linking home. */
 export function BrandLink() {
   return (
-    <Button
-      variant="outline"
-      size="nav"
-      nativeButton={false}
-      render={<Link href="/" />}
+    <Link
+      href="/"
+      className={buttonVariants({ variant: "outline", size: "nav" })}
     >
       <Image
         src="/logo.svg"
@@ -23,6 +21,6 @@ export function BrandLink() {
         className="size-[22px] object-contain invert"
       />
       {APP_NAME}
-    </Button>
+    </Link>
   )
 }

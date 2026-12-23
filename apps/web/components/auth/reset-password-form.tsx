@@ -13,7 +13,7 @@ import { FormAlert } from "@/components/auth/form-alert"
 import { PasswordInput } from "@/components/auth/password-input"
 import { PendingButton } from "@/components/auth/pending-button"
 import { useCooldown } from "@/components/auth/use-cooldown"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -63,13 +63,12 @@ export function ResetPasswordForm({ className }: { className?: string }) {
             Start by telling us which email to send the reset code to.
           </AuthHeader>
           <Field>
-            <Button
-              nativeButton={false}
-              size="form"
-              render={<Link href="/auth/forgot-password" />}
+            <Link
+              href="/auth/forgot-password"
+              className={buttonVariants({ size: "form" })}
             >
               Get a reset code
-            </Button>
+            </Link>
           </Field>
         </FieldGroup>
       </div>

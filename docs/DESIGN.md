@@ -96,7 +96,7 @@ Stats count up from zero with an ease-out-cubic curve (`components/landing/count
 
 ## 5. Components
 
-All from `apps/web/components/ui` (shadcn, `base-nova` style on Base UI). Because they're built on Base UI, compose with the `render` prop, not `asChild`, and pass `nativeButton={false}` when a Button renders a link.
+All from `apps/web/components/ui` (shadcn, `base-nova` style on Base UI). Because they're built on Base UI, compose with the `render` prop, not `asChild`, For anything that navigates, put `buttonVariants` on a `Link` (below). The landing page still renders links through `Button` with `nativeButton={false}`, which announces them as buttons.
 
 ### Button variants added for the landing stage
 
