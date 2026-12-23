@@ -12,10 +12,9 @@ import { FormAlert } from "@/components/auth/form-alert"
 import { GoogleButton } from "@/components/auth/google-button"
 import { PasswordInput } from "@/components/auth/password-input"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapLink } from "@/components/auth/tap-targets"
 import { useCooldown } from "@/components/auth/use-cooldown"
 import { clearBrowserQueryCache } from "@/components/query-cache"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -156,9 +155,9 @@ export function SignInForm({
             </PendingButton>
             <FieldDescription className="text-center">
               <Button
-                variant="link"
+                variant="text"
+                size="inline"
                 type="button"
-                className="text-muted-foreground h-auto p-0 underline max-md:min-h-11"
                 onClick={() => {
                   setMagicSentTo(null)
                   setServerError(null)
@@ -204,10 +203,11 @@ export function SignInForm({
             <FieldLabel htmlFor="password">Password</FieldLabel>
             <Link
               href="/auth/forgot-password"
-              className={cn(
-                "text-foreground ml-auto text-sm underline-offset-4 hover:underline",
-                tapLink,
-              )}
+              className={buttonVariants({
+                variant: "link",
+                size: "inline",
+                className: "ml-auto",
+              })}
             >
               Forgot your password?
             </Link>
@@ -248,7 +248,7 @@ export function SignInForm({
             Don&apos;t have an account?{" "}
             <Link
               href="/auth/sign-up"
-              className={cn("underline underline-offset-4", tapLink)}
+              className={buttonVariants({ variant: "text", size: "inline" })}
             >
               Sign up
             </Link>

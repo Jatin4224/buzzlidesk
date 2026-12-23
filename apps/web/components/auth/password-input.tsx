@@ -25,10 +25,10 @@ export function PasswordInput(
       />
       <Button
         type="button"
-        variant="ghost"
-        size="icon-lg"
+        variant="subtle"
+        size="field-icon"
         aria-label={visible ? "Hide password" : "Show password"}
-        className="text-muted-foreground absolute top-1 right-1 active:not-aria-[haspopup]:translate-y-0 max-md:top-0 max-md:right-0 max-md:size-11"
+        className="absolute top-1 right-1 max-md:top-0 max-md:right-0"
         // Keeps focus and the caret in the field on pointer use.
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setVisible((value) => !value)}

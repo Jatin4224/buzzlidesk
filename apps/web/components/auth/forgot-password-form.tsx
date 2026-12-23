@@ -10,7 +10,7 @@ import { z } from "zod"
 import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapLink } from "@/components/auth/tap-targets"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -83,7 +83,10 @@ export function ForgotPasswordForm({ className }: { className?: string }) {
           </PendingButton>
           <FieldDescription className="text-center">
             Remembered it?{" "}
-            <Link href="/auth/sign-in" className={tapLink}>
+            <Link
+              href="/auth/sign-in"
+              className={buttonVariants({ variant: "text", size: "inline" })}
+            >
               Back to sign in
             </Link>
           </FieldDescription>

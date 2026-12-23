@@ -26,12 +26,21 @@ function InputOTP({
   )
 }
 
-function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputOTPGroup({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** "stage": 48px slots that share the width of the auth form. */
+  variant?: "default" | "stage"
+}) {
   return (
     <div
       data-slot="input-otp-group"
       className={cn(
         "has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40 flex items-center rounded-lg has-aria-invalid:ring-3",
+        variant === "stage" &&
+          "flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl",
         className,
       )}
       {...props}

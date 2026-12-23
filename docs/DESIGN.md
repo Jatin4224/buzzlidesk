@@ -100,19 +100,23 @@ All from `apps/web/components/ui` (shadcn, `base-nova` style on Base UI). Becaus
 
 ### Button variants added for the landing stage
 
-| Variant | Look                                                                         | Use for                                              |
-| ------- | ---------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `glow`  | White pill, black semibold text, `shadow-glow`, lifts and brightens on hover | The single primary action on a dark stage            |
-| `pill`  | Dark `#28282a` pill, `#c8c8c8` text, soft shadow, brightens on hover         | Secondary actions on the stage (Sign in, the burger) |
-| `paper` | White pill or circle, black content, soft shadow                             | The logo orb, the burger while open                  |
+| Variant  | Look                                                                         | Use for                                              |
+| -------- | ---------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `glow`   | White pill, black semibold text, `shadow-glow`, lifts and brightens on hover | The single primary action on a dark stage            |
+| `pill`   | Dark `#28282a` pill, `#c8c8c8` text, soft shadow, brightens on hover         | Secondary actions on the stage (Sign in, the burger) |
+| `paper`  | White pill or circle, black content, soft shadow                             | The logo orb, the burger while open                  |
+| `text`   | Muted underlined text                                                        | A link inside a sentence, with size `inline`         |
+| `subtle` | Muted icon, soft hover                                                       | A control inside a field                             |
 
-| Size     | Dimensions                                              | Use for                       |
-| -------- | ------------------------------------------------------- | ----------------------------- |
-| `nav`    | Height `clamp(44px, 5.2vw, 48px)`, matches the nav pill | Sign in                       |
-| `cta`    | Fluid padding, `clamp(13.5px, 1.5vw, 14.5px)` text      | Primary CTA                   |
-| `orb`    | `clamp(40px, 4.4vw, 46px)` circle                       | Logo orb on desktop           |
-| `orb-lg` | 48px circle                                             | Logo orb and burger on phones |
-| `form`   | Full width, 44px tall                                   | Auth form actions             |
+| Size         | Dimensions                                              | Use for                       |
+| ------------ | ------------------------------------------------------- | ----------------------------- |
+| `nav`        | Height `clamp(44px, 5.2vw, 48px)`, matches the nav pill | Sign in                       |
+| `cta`        | Fluid padding, `clamp(13.5px, 1.5vw, 14.5px)` text      | Primary CTA                   |
+| `orb`        | `clamp(40px, 4.4vw, 46px)` circle                       | Logo orb on desktop           |
+| `orb-lg`     | 48px circle                                             | Logo orb and burger on phones |
+| `form`       | Full width, 44px tall                                   | Auth form actions             |
+| `inline`     | No padding, 44px tall on phones                         | Text links                    |
+| `field-icon` | 36px, 44px on phones                                    | Show or hide password         |
 
 ```tsx
 <Button
@@ -124,6 +128,8 @@ All from `apps/web/components/ui` (shadcn, `base-nova` style on Base UI). Becaus
   Get Started
 </Button>
 ```
+
+Text links stay real links: put `buttonVariants({ variant, size })` on `Link`, because a `Button` rendering a link is announced as a button. Don't share class strings between call sites; add a variant to the component. `InputOTPGroup` has a `stage` variant for the same reason.
 
 ### Sheet
 

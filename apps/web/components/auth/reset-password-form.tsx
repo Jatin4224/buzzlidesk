@@ -12,9 +12,8 @@ import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
 import { PasswordInput } from "@/components/auth/password-input"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapLink } from "@/components/auth/tap-targets"
 import { useCooldown } from "@/components/auth/use-cooldown"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -187,7 +186,7 @@ function ResetStep({
                 aria-invalid={!!errors.otp || undefined}
                 aria-describedby={errors.otp ? "otp-error" : undefined}
               >
-                <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+                <InputOTPGroup variant="stage">
                   <InputOTPSlot
                     index={0}
                     aria-invalid={!!errors.otp || undefined}
@@ -202,7 +201,7 @@ function ResetStep({
                   />
                 </InputOTPGroup>
                 <InputOTPSeparator />
-                <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+                <InputOTPGroup variant="stage">
                   <InputOTPSlot
                     index={3}
                     aria-invalid={!!errors.otp || undefined}
@@ -276,7 +275,10 @@ function ResetStep({
               : "Resend code"}
           </PendingButton>
           <FieldDescription className="text-center">
-            <Link href="/auth/sign-in" className={tapLink}>
+            <Link
+              href="/auth/sign-in"
+              className={buttonVariants({ variant: "text", size: "inline" })}
+            >
               Back to sign in
             </Link>
           </FieldDescription>

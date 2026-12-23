@@ -11,9 +11,9 @@ import { z } from "zod"
 import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapLink } from "@/components/auth/tap-targets"
 import { useCooldown } from "@/components/auth/use-cooldown"
 import { clearBrowserQueryCache } from "@/components/query-cache"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -175,13 +175,13 @@ function CodeStep({
             aria-invalid={!!codeError || undefined}
             aria-describedby={codeError ? "code-error" : undefined}
           >
-            <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+            <InputOTPGroup variant="stage">
               <InputOTPSlot index={0} aria-invalid={!!codeError || undefined} />
               <InputOTPSlot index={1} aria-invalid={!!codeError || undefined} />
               <InputOTPSlot index={2} aria-invalid={!!codeError || undefined} />
             </InputOTPGroup>
             <InputOTPSeparator />
-            <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+            <InputOTPGroup variant="stage">
               <InputOTPSlot index={3} aria-invalid={!!codeError || undefined} />
               <InputOTPSlot index={4} aria-invalid={!!codeError || undefined} />
               <InputOTPSlot index={5} aria-invalid={!!codeError || undefined} />
@@ -206,12 +206,18 @@ function CodeStep({
           </PendingButton>
           <FieldDescription className="text-center">
             Wrong email?{" "}
-            <Link href="/auth/sign-up" className={tapLink}>
+            <Link
+              href="/auth/sign-up"
+              className={buttonVariants({ variant: "text", size: "inline" })}
+            >
               Sign up again
             </Link>
             <br />
             Already have an account?{" "}
-            <Link href="/auth/sign-in" className={tapLink}>
+            <Link
+              href="/auth/sign-in"
+              className={buttonVariants({ variant: "text", size: "inline" })}
+            >
               Sign in
             </Link>
           </FieldDescription>
@@ -284,7 +290,10 @@ function AskForEmail({
             Send code
           </PendingButton>
           <FieldDescription className="text-center">
-            <Link href="/auth/sign-in" className={tapLink}>
+            <Link
+              href="/auth/sign-in"
+              className={buttonVariants({ variant: "text", size: "inline" })}
+            >
               Back to sign in
             </Link>
           </FieldDescription>

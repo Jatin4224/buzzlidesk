@@ -17,6 +17,10 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
+        // A link inside a sentence, e.g. "Sign up" under a form.
+        text: "font-normal text-muted-foreground underline underline-offset-4 hover:text-primary",
+        // A quiet control inside a field, e.g. show password.
+        subtle: "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
         // Landing variants (docs/DESIGN.md): pills on the dark video stage.
         glow: "rounded-full bg-paper font-semibold text-ink shadow-glow hover:shadow-glow-strong motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.02] focus-visible:ring-paper/60",
         pill: "rounded-full bg-pill text-pill-foreground shadow-nav hover:bg-pill-hover motion-safe:hover:-translate-y-px hover:text-paper focus-visible:ring-paper/50",
@@ -35,7 +39,10 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
-        nav: "h-[clamp(44px,5.2vw,48px)] px-5 text-[clamp(13px,1.4vw,15px)] tracking-[-0.01em]",
+        // Flows with the text, with a 44px-tall hit area on phones.
+        inline: "h-auto p-0 align-baseline max-md:min-h-11",
+        "field-icon": "size-9 max-md:size-11",
+        nav: "gap-2 h-[clamp(44px,5.2vw,48px)] px-5 text-[clamp(13px,1.4vw,15px)] tracking-[-0.01em]",
         cta: "h-auto px-[clamp(22px,3vw,28px)] py-[clamp(11px,1.6vh,13px)] text-[clamp(13.5px,1.5vw,14.5px)]",
         orb: "size-[clamp(40px,4.4vw,46px)] rounded-full p-0",
         "orb-lg": "size-12 rounded-full p-0",

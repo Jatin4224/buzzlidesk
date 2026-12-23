@@ -10,7 +10,6 @@ export function BrandLink() {
     <Button
       variant="outline"
       size="nav"
-      className="gap-2"
       nativeButton={false}
       render={<Link href="/" />}
     >
