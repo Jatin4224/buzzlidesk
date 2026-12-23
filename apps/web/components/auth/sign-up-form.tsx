@@ -7,10 +7,12 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
 import { GoogleButton } from "@/components/auth/google-button"
+import { PasswordInput } from "@/components/auth/password-input"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapInput, tapLink } from "@/components/auth/tap-targets"
+import { tapLink } from "@/components/auth/tap-targets"
 import { cn } from "@/lib/utils"
 import {
   Field,
@@ -80,13 +82,10 @@ export function SignUpForm({ className }: { className?: string }) {
       onSubmit={form.handleSubmit(onSubmit)}
       noValidate
     >
-      <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Create your account</h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            Fill in the form below to create your account
-          </p>
-        </div>
+      <FieldGroup className="gap-4">
+        <AuthHeader title="Create your account">
+          Fill in the form below to create your account
+        </AuthHeader>
         <FormAlert>{serverError}</FormAlert>
         <Field data-invalid={!!errors.name || undefined}>
           <FieldLabel htmlFor="name">Full Name</FieldLabel>
@@ -94,8 +93,8 @@ export function SignUpForm({ className }: { className?: string }) {
             id="name"
             type="text"
             autoComplete="name"
-            placeholder="John Doe"
-            className={cn("bg-background", tapInput)}
+            placeholder="Enter your full name"
+            variant="stage"
             aria-invalid={!!errors.name || undefined}
             aria-describedby={errors.name ? "name-error" : undefined}
             {...form.register("name")}
@@ -109,7 +108,7 @@ export function SignUpForm({ className }: { className?: string }) {
             type="email"
             autoComplete="email"
             placeholder="m@example.com"
-            className={cn("bg-background", tapInput)}
+            variant="stage"
             aria-invalid={!!errors.email || undefined}
             aria-describedby={errors.email ? "email-error" : undefined}
             {...form.register("email")}
@@ -124,11 +123,11 @@ export function SignUpForm({ className }: { className?: string }) {
         </Field>
         <Field data-invalid={!!errors.password || undefined}>
           <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
+
             autoComplete="new-password"
-            className={cn("bg-background", tapInput)}
+            placeholder="Create a password"
             aria-invalid={!!errors.password || undefined}
             aria-describedby={errors.password ? "password-error" : undefined}
             {...form.register("password")}
@@ -143,11 +142,11 @@ export function SignUpForm({ className }: { className?: string }) {
         </Field>
         <Field data-invalid={!!errors.confirmPassword || undefined}>
           <FieldLabel htmlFor="confirm-password">Confirm Password</FieldLabel>
-          <Input
+          <PasswordInput
             id="confirm-password"
-            type="password"
+
             autoComplete="new-password"
-            className={cn("bg-background", tapInput)}
+            placeholder="Re-enter your password"
             aria-invalid={!!errors.confirmPassword || undefined}
             aria-describedby={
               errors.confirmPassword ? "confirm-password-error" : undefined

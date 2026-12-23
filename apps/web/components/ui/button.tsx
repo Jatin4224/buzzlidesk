@@ -39,6 +39,7 @@ const buttonVariants = cva(
         cta: "h-auto px-[clamp(22px,3vw,28px)] py-[clamp(11px,1.6vh,13px)] text-[clamp(13.5px,1.5vw,14.5px)]",
         orb: "size-[clamp(40px,4.4vw,46px)] rounded-full p-0",
         "orb-lg": "size-12 rounded-full p-0",
+        form: "h-11 w-full gap-2 px-5 text-sm transition-[transform,background-color,color,border-color,box-shadow,opacity] duration-150 motion-safe:active:not-aria-[haspopup]:scale-[0.97]",
       },
     },
     defaultVariants: {

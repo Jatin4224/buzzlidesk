@@ -7,10 +7,12 @@ import { useEffect, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
 import { GoogleButton } from "@/components/auth/google-button"
+import { PasswordInput } from "@/components/auth/password-input"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapInput, tapLink } from "@/components/auth/tap-targets"
+import { tapLink } from "@/components/auth/tap-targets"
 import { useCooldown } from "@/components/auth/use-cooldown"
 import { clearBrowserQueryCache } from "@/components/query-cache"
 import { Button } from "@/components/ui/button"
@@ -128,22 +130,17 @@ export function SignInForm({
     return (
       <div className={cn("flex flex-col gap-6", className)}>
         <FieldGroup>
-          <div className="flex flex-col items-center gap-1 text-center">
-            <h1
-              ref={sentHeadingRef}
-              tabIndex={-1}
-              className="text-2xl font-bold outline-none"
-            >
-              Check your email
-            </h1>
-            <p className="text-muted-foreground text-sm text-balance">
-              We sent a sign-in link to{" "}
-              <span className="text-foreground font-medium wrap-break-word">
-                {magicSentTo}
-              </span>
-              . It expires in 15 minutes.
-            </p>
-          </div>
+          <AuthHeader
+            ref={sentHeadingRef}
+            tabIndex={-1}
+            title="Check your email"
+          >
+            We sent a sign-in link to{" "}
+            <span className="text-foreground font-medium wrap-break-word">
+              {magicSentTo}
+            </span>
+            . It expires in 15 minutes.
+          </AuthHeader>
           <FormAlert>{serverError}</FormAlert>
           <Field>
             <PendingButton
@@ -183,12 +180,9 @@ export function SignInForm({
       noValidate
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Sign in to your account</h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            Enter your email below to sign in to your account
-          </p>
-        </div>
+        <AuthHeader title="Welcome back">
+          Enter your email below to sign in to your account
+        </AuthHeader>
         {notice}
         <FormAlert>{serverError}</FormAlert>
         <Field data-invalid={!!errors.email || undefined}>
@@ -198,7 +192,7 @@ export function SignInForm({
             type="email"
             autoComplete="email"
             placeholder="m@example.com"
-            className={tapInput}
+            variant="stage"
             aria-invalid={!!errors.email || undefined}
             aria-describedby={errors.email ? "email-error" : undefined}
             {...form.register("email")}
@@ -211,18 +205,18 @@ export function SignInForm({
             <Link
               href="/auth/forgot-password"
               className={cn(
-                "ml-auto text-sm underline-offset-4 hover:underline",
+                "text-foreground ml-auto text-sm underline-offset-4 hover:underline",
                 tapLink,
               )}
             >
               Forgot your password?
             </Link>
           </div>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
+
             autoComplete="current-password"
-            className={tapInput}
+            placeholder="Enter your password"
             aria-invalid={!!errors.password || undefined}
             aria-describedby={errors.password ? "password-error" : undefined}
             {...form.register("password")}

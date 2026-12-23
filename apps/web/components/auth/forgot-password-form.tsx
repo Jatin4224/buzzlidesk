@@ -7,9 +7,10 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapInput, tapLink } from "@/components/auth/tap-targets"
+import { tapLink } from "@/components/auth/tap-targets"
 import {
   Field,
   FieldDescription,
@@ -58,12 +59,9 @@ export function ForgotPasswordForm({ className }: { className?: string }) {
       noValidate
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Reset your password</h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            Enter your email and we&apos;ll send you a code to reset it
-          </p>
-        </div>
+        <AuthHeader title="Reset your password">
+          Enter your email and we&apos;ll send you a code to reset it
+        </AuthHeader>
         <FormAlert>{serverError}</FormAlert>
         <Field data-invalid={!!errors.email || undefined}>
           <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -72,7 +70,7 @@ export function ForgotPasswordForm({ className }: { className?: string }) {
             type="email"
             autoComplete="email"
             placeholder="m@example.com"
-            className={tapInput}
+            variant="stage"
             aria-invalid={!!errors.email || undefined}
             aria-describedby={errors.email ? "email-error" : undefined}
             {...form.register("email")}

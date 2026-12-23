@@ -8,9 +8,9 @@ import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapInput } from "@/components/auth/tap-targets"
 import {
   Field,
   FieldDescription,
@@ -80,14 +80,9 @@ export function OnboardingForm({
       noValidate
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">
-            What&apos;s your business called?
-          </h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            This names your workspace. You can change it later in settings.
-          </p>
-        </div>
+        <AuthHeader title="Name your business">
+          This names your workspace. You can change it later in settings.
+        </AuthHeader>
         <FormAlert>{serverError}</FormAlert>
         <Field data-invalid={!!errors.name || undefined}>
           <FieldLabel htmlFor="name">Business name</FieldLabel>
@@ -102,7 +97,7 @@ export function OnboardingForm({
             aria-describedby={errors.name ? "name-error" : undefined}
             readOnly={pending}
             aria-busy={pending || undefined}
-            className={tapInput}
+            variant="stage"
             {...form.register("name")}
           />
           {errors.name ? (

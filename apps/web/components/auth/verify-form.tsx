@@ -8,9 +8,10 @@ import { useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapInput, tapLink } from "@/components/auth/tap-targets"
+import { tapLink } from "@/components/auth/tap-targets"
 import { useCooldown } from "@/components/auth/use-cooldown"
 import { clearBrowserQueryCache } from "@/components/query-cache"
 import {
@@ -146,15 +147,12 @@ function CodeStep({
       noValidate
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Check your email</h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            Enter the 6-digit code we sent to{" "}
-            <span className="text-foreground font-medium wrap-break-word">
-              {email}
-            </span>
-          </p>
-        </div>
+        <AuthHeader title="Check your email">
+          Enter the 6-digit code we sent to{" "}
+          <span className="text-foreground font-medium wrap-break-word">
+            {email}
+          </span>
+        </AuthHeader>
         <FormAlert>{serverError}</FormAlert>
         <FormAlert tone="info">{notice}</FormAlert>
         <Field data-invalid={!!codeError || undefined}>
@@ -263,12 +261,9 @@ function AskForEmail({
       noValidate
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Verify your email</h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            Enter the email you signed up with and we&apos;ll send you a code
-          </p>
-        </div>
+        <AuthHeader title="Verify your email">
+          Enter the email you signed up with and we&apos;ll send you a code
+        </AuthHeader>
         <FormAlert>{serverError}</FormAlert>
         <Field data-invalid={!!errors.email || undefined}>
           <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -277,7 +272,7 @@ function AskForEmail({
             type="email"
             autoComplete="email"
             placeholder="m@example.com"
-            className={tapInput}
+            variant="stage"
             aria-invalid={!!errors.email || undefined}
             aria-describedby={errors.email ? "email-error" : undefined}
             {...form.register("email")}
