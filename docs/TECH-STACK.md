@@ -34,7 +34,7 @@
 
 **Explicitly not used:** Neon Data API, row-level security, server actions, Drizzle, Biome, Turborepo, LangChain, Vercel or Neon WebSockets, client-side database access.
 
-**From the shadcn blocks** (`login-02`, `signup-02`, `dashboard-01`, Dec 8, 2026): only the primitives the shell uses were kept, with no new runtime libraries beyond `input-otp`. The blocks' demo dependencies are deliberately not used: `recharts`, `vaul`, `@dnd-kit/*`, `@tanstack/react-table`, `sonner` and `next-themes` (form errors are shown inline, and the theme follows `prefers-color-scheme`). Supporting packages: `server-only` guards server modules in `apps/web`, and `packages/shared` depends on `@orpc/openapi` for `.route()` metadata on the contract.
+**From the shadcn blocks** (`login-02`, `signup-02`, `dashboard-01`, Dec 8, 2026): only the primitives the shell uses were kept, with no new runtime libraries beyond `input-otp` and, since Dec 23, 2026, `next-themes` for the light/dark/system theme switch. The blocks' demo dependencies are deliberately not used: `recharts`, `vaul`, `@dnd-kit/*`, `@tanstack/react-table` and `sonner` (form errors are shown inline). Supporting packages: `server-only` guards server modules in `apps/web`, and `packages/shared` depends on `@orpc/openapi` for `.route()` metadata on the contract.
 
 ---
 

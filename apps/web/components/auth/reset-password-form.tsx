@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { REGEXP_ONLY_DIGITS } from "input-otp"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
@@ -8,7 +9,6 @@ import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
 
 import { FormAlert } from "@/components/auth/form-alert"
-import { OtpField } from "@/components/auth/otp-field"
 import { PendingButton } from "@/components/auth/pending-button"
 import { tapInput, tapLink } from "@/components/auth/tap-targets"
 import { useCooldown } from "@/components/auth/use-cooldown"
@@ -21,6 +21,12 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp"
 import { authClient } from "@/lib/auth/client"
 import { isOtpError, runAuth } from "@/lib/auth/errors"
 import { cn } from "@/lib/utils"
@@ -166,25 +172,58 @@ function ResetStep({
         </div>
         <FormAlert>{serverError}</FormAlert>
         <FormAlert tone="info">{notice}</FormAlert>
-        <Field
-          data-invalid={!!errors.otp || undefined}
-          className="items-center"
-        >
+        <Field data-invalid={!!errors.otp || undefined}>
+          <FieldLabel htmlFor="otp">Verification code</FieldLabel>
           <Controller
             control={form.control}
             name="otp"
             render={({ field }) => (
-              <OtpField
+              <InputOTP
                 id="otp"
                 ref={field.ref}
+                maxLength={6}
+                pattern={REGEXP_ONLY_DIGITS}
+                autoFocus
                 value={field.value}
                 onChange={field.onChange}
-                invalid={!!errors.otp}
-                busy={isSubmitting}
-              />
+                // Read-only, not disabled, so it keeps focus while submitting.
+                readOnly={isSubmitting}
+                aria-busy={isSubmitting || undefined}
+                aria-invalid={!!errors.otp || undefined}
+              >
+                <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+                  <InputOTPSlot
+                    index={0}
+                    aria-invalid={!!errors.otp || undefined}
+                  />
+                  <InputOTPSlot
+                    index={1}
+                    aria-invalid={!!errors.otp || undefined}
+                  />
+                  <InputOTPSlot
+                    index={2}
+                    aria-invalid={!!errors.otp || undefined}
+                  />
+                </InputOTPGroup>
+                <InputOTPSeparator />
+                <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+                  <InputOTPSlot
+                    index={3}
+                    aria-invalid={!!errors.otp || undefined}
+                  />
+                  <InputOTPSlot
+                    index={4}
+                    aria-invalid={!!errors.otp || undefined}
+                  />
+                  <InputOTPSlot
+                    index={5}
+                    aria-invalid={!!errors.otp || undefined}
+                  />
+                </InputOTPGroup>
+              </InputOTP>
             )}
           />
-          <FieldError className="text-center" errors={[errors.otp]} />
+          <FieldError errors={[errors.otp]} />
         </Field>
         <Field data-invalid={!!errors.password || undefined}>
           <FieldLabel htmlFor="password">New password</FieldLabel>

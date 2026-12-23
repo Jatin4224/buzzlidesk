@@ -18,8 +18,6 @@ export default function DashboardLayout({
   return (
     <QueryProvider>
       <SidebarProvider
-        // Native controls (scrollbars, inputs) follow the OS light/dark theme.
-        className="scheme-light-dark"
         style={
           {
             "--sidebar-width": "calc(var(--spacing) * 64)",

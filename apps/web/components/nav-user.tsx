@@ -89,36 +89,39 @@ export function NavUser() {
             }
           >
             <Avatar className="size-8 rounded-lg">
-              <AvatarFallback className="rounded-lg">{fallback}</AvatarFallback>
+              <AvatarFallback className="text-foreground rounded-lg">
+                {fallback}
+              </AvatarFallback>
             </Avatar>
             <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{displayName}</span>
               {hasName && (
-                <span className="text-muted-foreground truncate text-xs">
-                  {email}
-                </span>
+                <span className="truncate text-xs opacity-80">{email}</span>
               )}
             </div>
             <EllipsisVerticalIcon className="ml-auto size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="min-w-56"
+            // Grows to show the whole email; very long ones wrap.
+            className="w-auto max-w-[min(20rem,var(--available-width))] min-w-56"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="p-0 font-normal">
+              <DropdownMenuLabel className="text-popover-foreground p-0 font-normal">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar className="size-8 rounded-lg">
-                    <AvatarFallback className="rounded-lg">
+                    <AvatarFallback className="text-foreground rounded-lg">
                       {fallback}
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{displayName}</span>
+                    <span className="font-medium wrap-anywhere">
+                      {displayName}
+                    </span>
                     {hasName && (
-                      <span className="text-muted-foreground truncate text-xs">
+                      <span className="text-xs wrap-anywhere opacity-80">
                         {email}
                       </span>
                     )}

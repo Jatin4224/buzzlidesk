@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { REGEXP_ONLY_DIGITS } from "input-otp"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useRef, useState } from "react"
@@ -8,7 +9,6 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 
 import { FormAlert } from "@/components/auth/form-alert"
-import { OtpField } from "@/components/auth/otp-field"
 import { PendingButton } from "@/components/auth/pending-button"
 import { tapInput, tapLink } from "@/components/auth/tap-targets"
 import { useCooldown } from "@/components/auth/use-cooldown"
@@ -21,6 +21,12 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp"
 import { authClient } from "@/lib/auth/client"
 import { isOtpError, runAuth } from "@/lib/auth/errors"
 import { cn } from "@/lib/utils"
@@ -151,20 +157,38 @@ function CodeStep({
         </div>
         <FormAlert>{serverError}</FormAlert>
         <FormAlert tone="info">{notice}</FormAlert>
-        <Field data-invalid={!!codeError || undefined} className="items-center">
-          <OtpField
+        <Field data-invalid={!!codeError || undefined}>
+          <FieldLabel htmlFor="code">Verification code</FieldLabel>
+          <InputOTP
             id="code"
             ref={otpRef}
+            maxLength={6}
+            pattern={REGEXP_ONLY_DIGITS}
+            autoFocus
             value={code}
             onChange={(v) => {
               setCode(v)
               if (codeError) setCodeError(null)
             }}
             onComplete={verify}
-            invalid={!!codeError}
-            busy={pending}
-          />
-          <FieldError className="text-center">{codeError}</FieldError>
+            // Read-only, not disabled, so it keeps focus while submitting.
+            readOnly={pending}
+            aria-busy={pending || undefined}
+            aria-invalid={!!codeError || undefined}
+          >
+            <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+              <InputOTPSlot index={0} aria-invalid={!!codeError || undefined} />
+              <InputOTPSlot index={1} aria-invalid={!!codeError || undefined} />
+              <InputOTPSlot index={2} aria-invalid={!!codeError || undefined} />
+            </InputOTPGroup>
+            <InputOTPSeparator />
+            <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+              <InputOTPSlot index={3} aria-invalid={!!codeError || undefined} />
+              <InputOTPSlot index={4} aria-invalid={!!codeError || undefined} />
+              <InputOTPSlot index={5} aria-invalid={!!codeError || undefined} />
+            </InputOTPGroup>
+          </InputOTP>
+          <FieldError>{codeError}</FieldError>
         </Field>
         <Field>
           <PendingButton type="submit" pending={pending}>

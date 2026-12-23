@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation"
 import { Suspense } from "react"
 
 import { activeNavItem } from "@/components/dashboard/nav-items"
+import { ModeToggle } from "@/components/mode-toggle"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 
@@ -22,6 +23,7 @@ export function SiteHeader() {
             <PageTitle />
           </Suspense>
         </h1>
+        <ModeToggle className="ml-auto max-md:size-11" />
       </div>
     </header>
   )
