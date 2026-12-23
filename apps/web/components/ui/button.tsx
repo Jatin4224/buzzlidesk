@@ -18,10 +18,10 @@ const buttonVariants = cva(
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
         // Landing variants (docs/DESIGN.md): pills on the dark video stage.
-        glow: "rounded-full bg-paper font-semibold text-ink shadow-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-glow-strong focus-visible:ring-paper/60",
-        pill: "rounded-full bg-pill text-pill-foreground shadow-nav hover:-translate-y-px hover:bg-pill-hover hover:text-paper focus-visible:ring-paper/50",
+        glow: "rounded-full bg-paper font-semibold text-ink shadow-glow hover:shadow-glow-strong motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.02] focus-visible:ring-paper/60",
+        pill: "rounded-full bg-pill text-pill-foreground shadow-nav hover:bg-pill-hover motion-safe:hover:-translate-y-px hover:text-paper focus-visible:ring-paper/50",
         paper:
-          "rounded-full bg-paper text-ink shadow-nav hover:scale-[1.04] focus-visible:ring-paper/50",
+          "rounded-full bg-paper text-ink shadow-nav motion-safe:hover:scale-[1.04] focus-visible:ring-paper/50",
       },
       size: {
         default:

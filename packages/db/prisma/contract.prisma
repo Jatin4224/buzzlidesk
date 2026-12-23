@@ -64,6 +64,8 @@ model Visitor {
   firstSeenAt   DateTime           @default(now()) @onCreate(now())
   lastSeenAt    DateTime           @default(now()) @onCreate(now())
 
+  // Target of Conversation's relation, which also checks the workspace.
+  @@unique([workspaceId, id])
   @@index([workspaceId])
 }
 
@@ -71,7 +73,7 @@ model Conversation {
   id            String             @id @onCreate(uuid())
   workspace     Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   workspaceId   String
-  visitor       Visitor            @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  visitor       Visitor            @relation(fields: [workspaceId, visitorId], references: [workspaceId, id], onDelete: Cascade)
   visitorId     String
   state         ConversationState
   handoffReason HandoffReason?
@@ -81,6 +83,8 @@ model Conversation {
   updatedAt     temporal.UpdatedAt
   closedAt      DateTime?
 
+  // Target of Message's relation, which also checks the workspace.
+  @@unique([workspaceId, id])
   @@index([workspaceId, state, lastMessageAt])
   // The auto-close sweep: open conversations ordered by idleness.
   @@index([lastMessageAt], where: sql`(state <> 'closed')`, name: "conversation_open_idle")
@@ -90,7 +94,7 @@ model Conversation {
 
 model Message {
   id             String        @id @onCreate(uuid())
-  conversation   Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversation   Conversation  @relation(fields: [workspaceId, conversationId], references: [workspaceId, id], onDelete: Cascade)
   conversationId String
   workspace      Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   workspaceId    String

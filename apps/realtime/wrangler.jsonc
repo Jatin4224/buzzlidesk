@@ -16,6 +16,13 @@
   "env": {
     "dev": {
       "name": "buzzlidesk-realtime-dev",
+      // Environments don't inherit bindings, only the migrations above.
+      "durable_objects": {
+        "bindings": [
+          { "name": "Conversation", "class_name": "Conversation" },
+          { "name": "Workspace", "class_name": "Workspace" },
+        ],
+      },
     },
   },
 }

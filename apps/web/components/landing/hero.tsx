@@ -13,9 +13,9 @@ export type HeroContent = {
 
 /** How far each avatar lifts on hover, in order. */
 const LIFT = [
-  "hover:-translate-y-0.5",
-  "hover:-translate-y-1",
-  "hover:-translate-y-0.5",
+  "motion-safe:hover:-translate-y-0.5",
+  "motion-safe:hover:-translate-y-1",
+  "motion-safe:hover:-translate-y-0.5",
 ]
 const STACK = ["z-[1]", "z-[2]", "z-[4]"]
 
