@@ -1,16 +1,16 @@
 import { Loader2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 
 /**
  * A Button that shows a spinner and disables itself while `pending`.
- * 44px tall on phones (DESIGN.md §7) without changing the shared sizes.
+ * Defaults to the auth form look: full-width, 44px, the primary button.
  */
 export function PendingButton({
   pending,
   disabled,
-  className,
+  variant = "default",
+  size = "form",
   children,
   ...props
 }: React.ComponentProps<typeof Button> & { pending?: boolean }) {
@@ -18,7 +18,8 @@ export function PendingButton({
     <Button
       disabled={pending || disabled}
       aria-busy={pending || undefined}
-      className={cn("max-md:h-11", className)}
+      variant={variant}
+      size={size}
       {...props}
     >
       {pending && (

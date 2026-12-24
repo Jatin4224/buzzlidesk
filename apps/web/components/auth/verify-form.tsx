@@ -8,11 +8,12 @@ import { useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapInput, tapLink } from "@/components/auth/tap-targets"
 import { useCooldown } from "@/components/auth/use-cooldown"
 import { clearBrowserQueryCache } from "@/components/query-cache"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -146,15 +147,12 @@ function CodeStep({
       noValidate
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Check your email</h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            Enter the 6-digit code we sent to{" "}
-            <span className="text-foreground font-medium wrap-break-word">
-              {email}
-            </span>
-          </p>
-        </div>
+        <AuthHeader title="Check your email">
+          Enter the 6-digit code we sent to{" "}
+          <span className="text-foreground font-medium wrap-break-word">
+            {email}
+          </span>
+        </AuthHeader>
         <FormAlert>{serverError}</FormAlert>
         <FormAlert tone="info">{notice}</FormAlert>
         <Field data-invalid={!!codeError || undefined}>
@@ -177,13 +175,13 @@ function CodeStep({
             aria-invalid={!!codeError || undefined}
             aria-describedby={codeError ? "code-error" : undefined}
           >
-            <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+            <InputOTPGroup variant="stage">
               <InputOTPSlot index={0} aria-invalid={!!codeError || undefined} />
               <InputOTPSlot index={1} aria-invalid={!!codeError || undefined} />
               <InputOTPSlot index={2} aria-invalid={!!codeError || undefined} />
             </InputOTPGroup>
             <InputOTPSeparator />
-            <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+            <InputOTPGroup variant="stage">
               <InputOTPSlot index={3} aria-invalid={!!codeError || undefined} />
               <InputOTPSlot index={4} aria-invalid={!!codeError || undefined} />
               <InputOTPSlot index={5} aria-invalid={!!codeError || undefined} />
@@ -208,12 +206,18 @@ function CodeStep({
           </PendingButton>
           <FieldDescription className="text-center">
             Wrong email?{" "}
-            <Link href="/auth/sign-up" className={tapLink}>
+            <Link
+              href="/auth/sign-up"
+              className={buttonVariants({ variant: "text", size: "inline" })}
+            >
               Sign up again
             </Link>
             <br />
             Already have an account?{" "}
-            <Link href="/auth/sign-in" className={tapLink}>
+            <Link
+              href="/auth/sign-in"
+              className={buttonVariants({ variant: "text", size: "inline" })}
+            >
               Sign in
             </Link>
           </FieldDescription>
@@ -263,12 +267,9 @@ function AskForEmail({
       noValidate
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Verify your email</h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            Enter the email you signed up with and we&apos;ll send you a code
-          </p>
-        </div>
+        <AuthHeader title="Verify your email">
+          Enter the email you signed up with and we&apos;ll send you a code
+        </AuthHeader>
         <FormAlert>{serverError}</FormAlert>
         <Field data-invalid={!!errors.email || undefined}>
           <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -277,7 +278,7 @@ function AskForEmail({
             type="email"
             autoComplete="email"
             placeholder="m@example.com"
-            className={tapInput}
+            variant="stage"
             aria-invalid={!!errors.email || undefined}
             aria-describedby={errors.email ? "email-error" : undefined}
             {...form.register("email")}
@@ -289,7 +290,10 @@ function AskForEmail({
             Send code
           </PendingButton>
           <FieldDescription className="text-center">
-            <Link href="/auth/sign-in" className={tapLink}>
+            <Link
+              href="/auth/sign-in"
+              className={buttonVariants({ variant: "text", size: "inline" })}
+            >
               Back to sign in
             </Link>
           </FieldDescription>

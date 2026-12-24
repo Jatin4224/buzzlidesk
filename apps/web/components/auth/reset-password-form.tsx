@@ -8,11 +8,12 @@ import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { AuthHeader } from "@/components/auth/auth-header"
 import { FormAlert } from "@/components/auth/form-alert"
+import { PasswordInput } from "@/components/auth/password-input"
 import { PendingButton } from "@/components/auth/pending-button"
-import { tapInput, tapLink } from "@/components/auth/tap-targets"
 import { useCooldown } from "@/components/auth/use-cooldown"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -20,7 +21,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import {
   InputOTP,
   InputOTPGroup,
@@ -59,20 +59,16 @@ export function ResetPasswordForm({ className }: { className?: string }) {
     return (
       <div className={cn("flex flex-col gap-6", className)}>
         <FieldGroup>
-          <div className="flex flex-col items-center gap-1 text-center">
-            <h1 className="text-2xl font-bold">Reset your password</h1>
-            <p className="text-muted-foreground text-sm text-balance">
-              Start by telling us which email to send the reset code to.
-            </p>
-          </div>
+          <AuthHeader title="Reset your password">
+            Start by telling us which email to send the reset code to.
+          </AuthHeader>
           <Field>
-            <Button
-              nativeButton={false}
-              className="max-md:h-11"
-              render={<Link href="/auth/forgot-password" />}
+            <Link
+              href="/auth/forgot-password"
+              className={buttonVariants({ size: "form" })}
             >
               Get a reset code
-            </Button>
+            </Link>
           </Field>
         </FieldGroup>
       </div>
@@ -160,16 +156,13 @@ function ResetStep({
       noValidate
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Choose a new password</h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            Enter the code we sent to{" "}
-            <span className="text-foreground font-medium wrap-break-word">
-              {email}
-            </span>{" "}
-            and your new password
-          </p>
-        </div>
+        <AuthHeader title="New password">
+          Enter the code we sent to{" "}
+          <span className="text-foreground font-medium wrap-break-word">
+            {email}
+          </span>{" "}
+          and your new password
+        </AuthHeader>
         <FormAlert>{serverError}</FormAlert>
         <FormAlert tone="info">{notice}</FormAlert>
         <Field data-invalid={!!errors.otp || undefined}>
@@ -192,7 +185,7 @@ function ResetStep({
                 aria-invalid={!!errors.otp || undefined}
                 aria-describedby={errors.otp ? "otp-error" : undefined}
               >
-                <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+                <InputOTPGroup variant="stage">
                   <InputOTPSlot
                     index={0}
                     aria-invalid={!!errors.otp || undefined}
@@ -207,7 +200,7 @@ function ResetStep({
                   />
                 </InputOTPGroup>
                 <InputOTPSeparator />
-                <InputOTPGroup className="flex-1 *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:flex-1 *:data-[slot=input-otp-slot]:text-xl">
+                <InputOTPGroup variant="stage">
                   <InputOTPSlot
                     index={3}
                     aria-invalid={!!errors.otp || undefined}
@@ -228,11 +221,11 @@ function ResetStep({
         </Field>
         <Field data-invalid={!!errors.password || undefined}>
           <FieldLabel htmlFor="password">New password</FieldLabel>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
+
             autoComplete="new-password"
-            className={tapInput}
+            placeholder="Create a new password"
             aria-invalid={!!errors.password || undefined}
             aria-describedby={errors.password ? "password-error" : undefined}
             {...form.register("password")}
@@ -249,11 +242,11 @@ function ResetStep({
           <FieldLabel htmlFor="confirm-password">
             Confirm new password
           </FieldLabel>
-          <Input
+          <PasswordInput
             id="confirm-password"
-            type="password"
+
             autoComplete="new-password"
-            className={tapInput}
+            placeholder="Re-enter your new password"
             aria-invalid={!!errors.confirmPassword || undefined}
             aria-describedby={
               errors.confirmPassword ? "confirm-password-error" : undefined
@@ -281,7 +274,10 @@ function ResetStep({
               : "Resend code"}
           </PendingButton>
           <FieldDescription className="text-center">
-            <Link href="/auth/sign-in" className={tapLink}>
+            <Link
+              href="/auth/sign-in"
+              className={buttonVariants({ variant: "text", size: "inline" })}
+            >
               Back to sign in
             </Link>
           </FieldDescription>

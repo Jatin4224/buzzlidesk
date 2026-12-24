@@ -96,22 +96,27 @@ Stats count up from zero with an ease-out-cubic curve (`components/landing/count
 
 ## 5. Components
 
-All from `apps/web/components/ui` (shadcn, `base-nova` style on Base UI). Because they're built on Base UI, compose with the `render` prop, not `asChild`, and pass `nativeButton={false}` when a Button renders a link.
+All from `apps/web/components/ui` (shadcn, `base-nova` style on Base UI). Because they're built on Base UI, compose with the `render` prop, not `asChild`, For anything that navigates, put `buttonVariants` on a `Link` (below). The landing page still renders links through `Button` with `nativeButton={false}`, which announces them as buttons.
 
 ### Button variants added for the landing stage
 
-| Variant | Look                                                                         | Use for                                              |
-| ------- | ---------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `glow`  | White pill, black semibold text, `shadow-glow`, lifts and brightens on hover | The single primary action on a dark stage            |
-| `pill`  | Dark `#28282a` pill, `#c8c8c8` text, soft shadow, brightens on hover         | Secondary actions on the stage (Sign in, the burger) |
-| `paper` | White pill or circle, black content, soft shadow                             | The logo orb, the burger while open                  |
+| Variant  | Look                                                                         | Use for                                              |
+| -------- | ---------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `glow`   | White pill, black semibold text, `shadow-glow`, lifts and brightens on hover | The single primary action on a dark stage            |
+| `pill`   | Dark `#28282a` pill, `#c8c8c8` text, soft shadow, brightens on hover         | Secondary actions on the stage (Sign in, the burger) |
+| `paper`  | White pill or circle, black content, soft shadow                             | The logo orb, the burger while open                  |
+| `text`   | Muted underlined text                                                        | A link inside a sentence, with size `inline`         |
+| `subtle` | Muted icon, soft hover                                                       | A control inside a field                             |
 
-| Size     | Dimensions                                              | Use for                       |
-| -------- | ------------------------------------------------------- | ----------------------------- |
-| `nav`    | Height `clamp(44px, 5.2vw, 48px)`, matches the nav pill | Sign in                       |
-| `cta`    | Fluid padding, `clamp(13.5px, 1.5vw, 14.5px)` text      | Primary CTA                   |
-| `orb`    | `clamp(40px, 4.4vw, 46px)` circle                       | Logo orb on desktop           |
-| `orb-lg` | 48px circle                                             | Logo orb and burger on phones |
+| Size         | Dimensions                                              | Use for                       |
+| ------------ | ------------------------------------------------------- | ----------------------------- |
+| `nav`        | Height `clamp(44px, 5.2vw, 48px)`, matches the nav pill | Sign in                       |
+| `cta`        | Fluid padding, `clamp(13.5px, 1.5vw, 14.5px)` text      | Primary CTA                   |
+| `orb`        | `clamp(40px, 4.4vw, 46px)` circle                       | Logo orb on desktop           |
+| `orb-lg`     | 48px circle                                             | Logo orb and burger on phones |
+| `form`       | Full width, 44px tall                                   | Auth form actions             |
+| `inline`     | No padding, 44px tall on phones                         | Text links                    |
+| `field-icon` | 36px, 44px on phones                                    | Show or hide password         |
 
 ```tsx
 <Button
@@ -123,6 +128,8 @@ All from `apps/web/components/ui` (shadcn, `base-nova` style on Base UI). Becaus
   Get Started
 </Button>
 ```
+
+Text links stay real links: put `buttonVariants({ variant, size })` on `Link`, because a `Button` rendering a link is announced as a button. Don't share class strings between call sites; add a variant to the component. `InputOTPGroup` has a `stage` variant for the same reason.
 
 ### Sheet
 
@@ -149,13 +156,15 @@ Copy lives in `app/page.tsx`, so changing words never means touching a component
 
 ### Auth pages
 
-Built from the shadcn blocks **`login-02`** and **`signup-02`**, not from scratch.
+Started from the shadcn blocks **`login-02`** and **`signup-02`**, then dressed as part of the landing stage.
 
-- One shared layout, `app/(auth-shell)/layout.tsx`, holds the two-column frame: the BuzzliDesk mark and name top left (linking to `/`), the form column, and the right-hand panel.
-- Each page renders only its form, so moving between sign-in, sign-up, verify and password reset never remounts the logo or the video. `/onboarding` sits in the same route group and shares the frame.
+- One shared layout, `app/(auth-shell)/layout.tsx`, holds the two-column frame: the brand pill top left (linking to `/`), the form in a `Card variant="stage"`, and the right-hand panel.
+- **Always dark**, whatever the theme: the layout sets `dark`, so the semantic tokens resolve to their dark values on a black (`bg-ink`) ground.
+- Each page renders only its form, so moving between sign-in, sign-up, verify and password reset never remounts the logo, card or video. `/onboarding` sits in the same route group and shares the frame.
+- Every screen opens with `AuthHeader`: a short title in the display face and one line of Geist Sans.
+- **Standard corners and no glow.** Inputs, buttons and code slots use the normal `rounded-lg`, the card and video frame `rounded-xl`. Pills and `shadow-glow` stay on the landing page. Fields use `Input variant="stage"` (44px), passwords `PasswordInput` (placeholder and show/hide), primary actions `PendingButton` (`variant="default" size="form"`), secondary ones `variant="outline"`.
 - Forms use the block's `Field*` primitives, React Hook Form and Zod. Codes use the shadcn `InputOTP` directly, composed as in its docs (3 + separator + 3), with slots that fill the form column.
-- The right panel plays the landing page's background video (decorative, `aria-hidden`). It is hidden below `lg`, and the `<video>` is only mounted once `(min-width: 1024px)` matches, so phones never download it. Reduced motion shows a still panel instead.
-- Colours are the neutral semantic tokens, in the light or dark theme from `next-themes`.
+- The right panel plays the landing page's background video under `AuthShowcase` (a display-face headline, a subheading and an example chat showing an answer from the docs, then a handoff). It is decorative (`aria-hidden`), hidden below `lg`, and the `<video>` is only mounted once `(min-width: 1024px)` matches, so phones never download it. Reduced motion shows a still frame and no entrance motion.
 
 ### Dashboard shell
 
@@ -205,7 +214,7 @@ Built from the shadcn block **`dashboard-01`**, stripped of its demo content (ch
 | ------------------------------------------------------ | ----------------------------------------------------- |
 | Use `Button` variants for every clickable pill         | Style a raw `<a>` or `<button>` to look like a button |
 | Put new colours in `globals.css` as tokens             | Write hex values in components                        |
-| Keep the display face to the headline and stat glyphs  | Set buttons, labels or paragraphs in the pixel font   |
+| Keep the display face to headlines, titles and glyphs  | Set buttons, labels or paragraphs in the pixel font   |
 | Stagger entrances with `--d` and one easing curve      | Mix curves or add looping animation to text           |
 | Use real product claims backed by the PRD              | Use invented logos, customer counts or uptime figures |
 | Use shadcn semantic tokens in the dashboard and widget | Reuse landing tokens inside app screens               |
